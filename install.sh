@@ -28,7 +28,7 @@ fi
 system=$(uname -s)
 case "$system" in
     Linux) required_commands="curl sha256sum mktemp apt-get dpkg id" ;;
-    Darwin) required_commands="curl shasum mktemp hdiutil codesign ditto ps awk launchctl" ;;
+    Darwin) required_commands="curl shasum mktemp hdiutil codesign ditto awk" ;;
     *) die "unsupported OS '$system' (Linux or macOS is required)" ;;
 esac
 for command in $required_commands; do
@@ -38,15 +38,6 @@ done
 app_dir=${FLOWMUX_MACOS_APP_DIR:-$HOME/Applications}
 bin_dir=${FLOWMUX_MACOS_BIN_DIR:-$HOME/.local/bin}
 app="$app_dir/Flowmux.app"
-running_app_pids() {
-    processes=$(ps -ww -axo pid=,comm=) || die "could not check running apps"
-    printf '%s\n' "$processes" | while read -r pid executable; do
-        if [ "$executable" = "$app/Contents/MacOS/flowmux" ] \
-            || [ "$executable" -ef "$app/Contents/MacOS/flowmux" ]; then
-            printf '%s\n' "$pid"
-        fi
-    done
-}
 
 if [ "$system" = Darwin ]; then
     architecture=$(uname -m)
@@ -146,28 +137,18 @@ if [ "$system" = Darwin ]; then
     curl -fsSL "https://flowmux.org/patches/thorvg-1.0.6-object-base-type.patch" -o "$temporary_directory/patches/thorvg-1.0.6-object-base-type.patch"
     /bin/bash "$temporary_directory/install-thorvg-macos.sh"
     mkdir -p "$app_dir" "$bin_dir"
-    install_stage=$(mktemp -d "$app_dir/.flowmux-install.XXXXXX")
-    ditto "$mountpoint/Flowmux.app" "$install_stage/Flowmux.app"
-    codesign --verify --deep --strict "$install_stage/Flowmux.app"
-    running_pids=$(running_app_pids)
-    if [ -n "$running_pids" ]; then
-        first_pid=$(printf '%s\n' "$running_pids" | head -n 1)
-        pending="$app_dir/.Flowmux.app.pending.$first_pid"
-        backup="$app_dir/.Flowmux.app.previous.$first_pid"
-        update_dir="$HOME/.cache/flowmux"
-        helper="$update_dir/deferred-macos-app-swap.sh"
-        label="com.flowmux.update.$first_pid"
-        mkdir -p "$update_dir"
-        curl -fsSL https://flowmux.org/deferred-macos-app-swap.sh -o "$temporary_directory/swap.sh"
-        install -m755 "$temporary_directory/swap.sh" "$helper"
-        launchctl remove "$label" >/dev/null 2>&1 || true
-        rm -rf "$pending"
-        mv "$install_stage/Flowmux.app" "$pending"
-        launchctl submit -l "$label" -o "$update_dir/update.log" -e "$update_dir/update.log" \
-            -- /bin/sh "$helper" "$running_pids" "$pending" "$app" "$backup" \
-            || die "could not schedule update; existing app unchanged, new app retained at $pending"
-        echo "==> Flowmux ${version} is ready. Quit Flowmux when convenient to finish updating."
+    if [ -d "$app/Contents/MacOS" ] && [ ! -L "$app" ]; then
+        # Same in-place replacement as the in-app updater: running instances
+        # keep a retained copy and the next launch uses the new release.
+        hdiutil detach "$mountpoint" >/dev/null
+        mountpoint=
+        curl -fsSL https://flowmux.org/update-macos-dmg.sh -o "$temporary_directory/update-macos-dmg.sh"
+        /bin/sh "$temporary_directory/update-macos-dmg.sh" "$temporary_directory/$package" "$app" "$version" \
+            || die "could not update $app"
     else
+        install_stage=$(mktemp -d "$app_dir/.flowmux-install.XXXXXX")
+        ditto "$mountpoint/Flowmux.app" "$install_stage/Flowmux.app"
+        codesign --verify --deep --strict "$install_stage/Flowmux.app"
         if [ -e "$app" ]; then
             mv "$app" "$install_stage/previous.app"
         fi
