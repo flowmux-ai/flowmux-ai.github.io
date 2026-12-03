@@ -142,6 +142,8 @@ if [ "$system" = Darwin ]; then
     for helper in check-thorvg.py install-thorvg-macos.sh install-thorvg.sh; do
         curl -fsSL "https://flowmux.org/$helper" -o "$temporary_directory/$helper"
     done
+    mkdir "$temporary_directory/patches"
+    curl -fsSL "https://flowmux.org/patches/thorvg-1.0.6-object-base-type.patch" -o "$temporary_directory/patches/thorvg-1.0.6-object-base-type.patch"
     /bin/bash "$temporary_directory/install-thorvg-macos.sh"
     mkdir -p "$app_dir" "$bin_dir"
     install_stage=$(mktemp -d "$app_dir/.flowmux-install.XXXXXX")

@@ -41,7 +41,7 @@ if [ "${FLOWMUX_INSTALL_MOCK:-}" = 1 ]; then
                 https://flowmux.org/install-thorvg-macos.sh)
                     printf '%s\n' 'echo thorvg-check >> "$TEST_LOG"' '[ "${TEST_THORVG_FAIL:-0}" != 1 ]' > "$output"
                     ;;
-                https://flowmux.org/check-thorvg.py|https://flowmux.org/install-thorvg.sh)
+                https://flowmux.org/check-thorvg.py|https://flowmux.org/install-thorvg.sh|https://flowmux.org/patches/thorvg-1.0.6-object-base-type.patch)
                     : > "$output"
                     ;;
                 *.sha256)
