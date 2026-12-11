@@ -8,15 +8,20 @@
     <title>flowmux — Agent Workflow Multiplexer Terminal</title>
     <meta
       name="description"
-      content="flowmux is a GTK4 terminal multiplexer for Linux built for AI coding agents — Claude Code, Codex, and OpenCode — with an in-app browser agents can drive."
+      content="flowmux is a GTK4 terminal multiplexer for Linux built for AI coding agents — Claude Code and Codex — with an in-app browser agents can drive."
     >
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://flowmux.org/">
+    <link rel="alternate" hreflang="en" href="https://flowmux.org/">
+    <link rel="alternate" hreflang="ko" href="https://flowmux.org/ko/">
+    <link rel="alternate" hreflang="x-default" href="https://flowmux.org/">
     <link rel="icon" href="assets/flowmux.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/flowmux-180.png">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="flowmux">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="ko_KR">
     <meta property="og:title" content="flowmux — Agent Workflow Multiplexer Terminal">
     <meta
       property="og:description"
@@ -29,6 +34,9 @@
     <meta property="og:image:alt" content="flowmux terminal workspace with AI coding agents and an in-app browser">
     <meta name="twitter:card" content="summary_large_image">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap">
     <link rel="stylesheet" href="styles.css">
 
     <script type="application/ld+json">
@@ -40,7 +48,8 @@
             "@id": "https://flowmux.org/#website",
             "name": "flowmux",
             "alternateName": "flowmux terminal",
-            "url": "https://flowmux.org/"
+            "url": "https://flowmux.org/",
+            "inLanguage": ["en", "ko"]
           },
           {
             "@type": "SoftwareApplication",
@@ -68,497 +77,269 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <div class="site-shell">
-      <header class="site-header">
-        <a class="brand" href="#top" aria-label="flowmux home">
-          <img src="assets/flowmux.svg" alt="" width="36" height="36">
+    <header class="site-header">
+      <div class="inner">
+        <a class="brand" href="#top" aria-label="flowmux home" translate="no">
+          <img src="assets/flowmux.svg" alt="" width="30" height="30">
           <span>flowmux</span>
         </a>
-
-        <nav aria-label="Primary navigation">
+        <nav class="nav" aria-label="Primary navigation">
           <a href="#features">Features</a>
+          <a href="#tools">Workspace tools</a>
+          <a href="#faq">FAQ</a>
           <a href="https://github.com/flowmux-ai/flowmux">GitHub</a>
         </nav>
-      </header>
+        <div class="lang" aria-label="Language">
+          <a href="./" hreflang="en" lang="en" aria-current="page">EN</a>
+          <a href="ko/" hreflang="ko" lang="ko">한국어</a>
+        </div>
+        <a class="btn btn-primary btn-sm" href="https://github.com/flowmux-ai/flowmux/releases/latest">Download</a>
+      </div>
+    </header>
 
-      <main id="main">
-        <section class="hero" id="top">
-          <div class="hero-copy">
-            <img class="hero-icon" src="assets/flowmux.svg" alt="" width="96" height="96">
-            <h1>flowmux</h1>
-            <p class="hero-product-type">terminal</p>
-            <p class="hero-tagline">Native AI agent terminal workspace.</p>
-            <p class="hero-lede">
-              Run Claude Code, Codex, and OpenCode with terminal panes, browser control, and task signals.
-            </p>
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="sky" aria-hidden="true"></div>
+        <div class="horizon" aria-hidden="true"></div>
 
-            <div class="hero-actions">
-              <a class="button button-primary" href="https://github.com/flowmux-ai/flowmux">
-                GitHub
-                <span aria-hidden="true">↗</span>
-              </a>
-              <a class="button button-secondary" href="https://github.com/flowmux-ai/flowmux/releases/latest">
-                Latest release
-              </a>
-            </div>
-
-            <div class="install-command">
-              <code>curl -fsSL https://flowmux.org/install.sh | sh</code>
-              <button type="button" aria-label="Copy install command">Copy</button>
-            </div>
-            <p class="install-note">Ubuntu 24.04+ amd64 · macOS Apple Silicon preview (DMG release required) · SHA-256 verified</p>
-            <p class="hero-note">Open source · Native · GPL-3.0</p>
+        <div class="hero-copy">
+          <h1>Native AI agent terminal workspace</h1>
+          <p class="hero-lede">
+            Run Claude Code and Codex with terminal panes, browser control, and task signals.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/flowmux-ai/flowmux/releases/latest">Download latest release</a>
+            <a class="btn btn-ghost" href="https://github.com/flowmux-ai/flowmux">View on GitHub</a>
           </div>
-
-          <div class="hero-stage">
-            <figure class="app-window">
-              <iframe
-                src="https://www.youtube.com/embed/9o_WNinRjGY"
-                title="flowmux intro video"
-                width="1280"
-                height="720"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerpolicy="strict-origin-when-cross-origin"
-                allowfullscreen
-              ></iframe>
-            </figure>
-            <hr class="install-divider">
-            <a
-              class="install-stat"
-              id="installs"
-              href="https://github.com/flowmux-ai/flowmux/releases"
-              title="Program downloads from GitHub Releases, including updates and repeat downloads."
-            >
-              <span>Downloads to date</span>
-              <strong id="install-count">—</strong>
-            </a>
-            <p class="install-updated">Last counted: <time id="install-count-updated">Not yet counted</time></p>
+          <div class="install-command">
+            <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
+            <button type="button" data-copied="Copied" data-failed="Copy failed" aria-label="Copy install command">Copy</button>
           </div>
-        </section>
+          <p class="install-note">Ubuntu 24.04+ amd64 · macOS Apple Silicon preview (DMG release required) · SHA-256 verified</p>
+        </div>
 
-        <section class="section-heading" id="features">
-          <p class="section-kicker"><span>features</span></p>
-          <h2>Features</h2>
+        <div class="hero-stage">
+          <figure class="app-window">
+            <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>flowmux</span></div>
+            <iframe
+              src="https://www.youtube.com/embed/9o_WNinRjGY"
+              title="flowmux intro video"
+              width="1280"
+              height="720"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </figure>
+        </div>
+      </section>
+
+      <div class="paper">
+        <div class="stats">
+          <a class="stat" id="installs" href="https://github.com/flowmux-ai/flowmux/releases" title="Program downloads from GitHub Releases, including updates and repeat downloads.">
+            <p class="k">Downloads to date</p>
+            <p class="v"><strong id="install-count">—</strong></p>
+            <small>Last counted: <time id="install-count-updated">Not yet counted</time></small>
+          </a>
+          <div>
+            <p class="k">License</p>
+            <p class="v">Open source</p>
+            <small>Native GTK4 · GPL-3.0-or-later</small>
+          </div>
+        </div>
+
+        <header class="section-head" id="features">
+          <h2>Everything your agents need, in one window</h2>
           <p>Team workspaces, AgentOffice, Session Flow, browser control, code review, terminal search, and more.</p>
-        </section>
+        </header>
 
-        <section class="feature-list" aria-label="flowmux features">
-          <article class="feature">
-            <div class="feature-copy">
-              <p class="feature-index">agent notifications</p>
-              <h3>Agent notifications</h3>
+        <section class="tour" aria-label="flowmux features">
+          <div class="tour-stage">
+            <figure class="stage-window">
+              <div class="stage-screen">
+                <div class="layer is-active"><video muted loop playsinline preload="none" width="1200" height="816" poster="assets/agent-notifications.webp" data-src="assets/agent-notifications.mp4" aria-label="Agent notifications demo"></video></div>
+                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="assets/browser-control.webp" data-src="assets/browser-control.mp4" aria-label="In-app browser demo"></video></div>
+                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="assets/split-panes.webp" data-src="assets/split-panes.mp4" aria-label="Panes and tabs demo"></video></div>
+                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="assets/overview-mode.webp" data-src="assets/overview-mode.mp4" aria-label="Overview mode demo"></video></div>
+                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="assets/file-worktree-views.webp" data-src="assets/file-worktree-views.mp4" aria-label="Files and worktrees demo"></video></div>
+                <div class="layer"><img data-src="assets/flowmux-code-review.gif" alt="Code Review: comment on changes and send feedback to an agent" width="1200" height="815" decoding="async"></div>
+                <div class="layer"><img data-src="assets/flowmux-search-terminals.gif" alt="Search terminal output across workspaces and jump to matching lines" width="1200" height="815" decoding="async"></div>
+                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="assets/themes.webp" data-src="assets/themes.mp4" aria-label="Themes demo"></video></div>
+                <div class="layer"><img data-src="assets/flowmux-team-workspace.gif" alt="Team workspace: a lead agent delegates tasks to workers in visible split panes" width="1200" height="815" decoding="async"></div>
+                <div class="layer"><img data-src="assets/flowmux-agent-office.gif" alt="AgentOffice: watch agents across workspaces and select a character to open its terminal" width="1200" height="815" decoding="async"></div>
+                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="assets/flowmux-session-flow.webp" data-src="assets/flowmux-session-flow.mp4" aria-label="Session Flow demo"></video></div>
+                <div class="layer layer-pair">
+                  <video muted loop playsinline preload="none" width="1200" height="816" poster="assets/image-viewer.webp" data-src="assets/image-viewer.mp4" aria-label="Image viewer demo"></video>
+                  <video muted loop playsinline preload="none" width="1200" height="734" poster="assets/markdown-viewer.webp" data-src="assets/markdown-viewer.mp4" aria-label="Markdown live preview demo"></video>
+                </div>
+              </div>
+            </figure>
+            <div class="stage-progress" aria-label="Jump to feature">
+              <button type="button" aria-label="Agent notifications"></button>
+              <button type="button" aria-label="In-app browser"></button>
+              <button type="button" aria-label="Panes and tabs"></button>
+              <button type="button" aria-label="Overview mode"></button>
+              <button type="button" aria-label="Files and worktrees"></button>
+              <button type="button" aria-label="Code Review"></button>
+              <button type="button" aria-label="Search terminal output"></button>
+              <button type="button" aria-label="Themes"></button>
+              <button type="button" aria-label="Team workspace"></button>
+              <button type="button" aria-label="AgentOffice"></button>
+              <button type="button" aria-label="Session Flow"></button>
+              <button type="button" aria-label="File previews"></button>
+            </div>
+          </div>
+
+          <ol class="tour-steps">
+            <li class="step is-active" style="--c: var(--coral)">
+              <span class="step-tag">Agent notifications</span>
+              <h3>Know which agent needs you</h3>
               <p>See at a glance which agent is working, waiting for your approval, or done. Click the notification and you are back in that workspace.</p>
               <code>working → attention → done</code>
-            </div>
-
-            <figure class="demo-window">
-              <button
-                class="demo-play"
-                type="button"
-                data-video="assets/agent-notifications.mp4"
-                aria-label="Play the agent notifications demo"
-              >
-                <img
-                  src="assets/agent-notifications.webp"
-                  alt=""
-                  width="1200"
-                  height="816"
-                  loading="lazy"
-                  decoding="async"
-                >
-                <span aria-hidden="true">Play demo</span>
-              </button>
-            </figure>
-          </article>
-
-          <article class="feature">
-            <div class="feature-copy">
-              <p class="feature-index">browser control</p>
+            </li>
+            <li class="step">
+              <span class="step-tag">Browser control</span>
               <h3>In-app browser</h3>
               <p>Agents open a page, read it, fill in fields, and click through it with the flowmux CLI, right next to the terminal where you can watch.</p>
               <code>flowmux browser snapshot</code>
-            </div>
-
-            <figure class="demo-window">
-              <button
-                class="demo-play"
-                type="button"
-                data-video="assets/browser-control.mp4"
-                aria-label="Play the in-app browser demo"
-              >
-                <img
-                  src="assets/browser-control.webp"
-                  alt=""
-                  width="1200"
-                  height="816"
-                  loading="lazy"
-                  decoding="async"
-                >
-                <span aria-hidden="true">Play demo</span>
-              </button>
-            </figure>
-          </article>
-
-          <article class="feature">
-            <div class="feature-copy">
-              <p class="feature-index">workspace layout</p>
+            </li>
+            <li class="step" style="--c: var(--green)">
+              <span class="step-tag">Workspace layout</span>
               <h3>Panes and tabs</h3>
               <p>Split right or down, zoom into a single pane when you need focus, and start another agent in a new tab.</p>
               <code>pane + tab + workspace</code>
-            </div>
-
-            <figure class="demo-window">
-              <button
-                class="demo-play"
-                type="button"
-                data-video="assets/split-panes.mp4"
-                aria-label="Play the panes and tabs demo"
-              >
-                <img
-                  src="assets/split-panes.webp"
-                  alt=""
-                  width="1200"
-                  height="816"
-                  loading="lazy"
-                  decoding="async"
-                >
-                <span aria-hidden="true">Play demo</span>
-              </button>
-            </figure>
-          </article>
-
-          <article class="feature">
-            <div class="feature-copy">
-              <p class="feature-index">workspace navigation</p>
+            </li>
+            <li class="step" style="--c: var(--green)">
+              <span class="step-tag">Workspace navigation</span>
               <h3>Overview mode</h3>
               <p>See every active workspace at a glance and jump directly to the one you need.</p>
               <code>all workspaces + quick jump</code>
-            </div>
-
-            <figure class="demo-window">
-              <button
-                class="demo-play"
-                type="button"
-                data-video="assets/overview-mode.mp4"
-                aria-label="Play the Overview mode demo"
-              >
-                <img
-                  src="assets/overview-mode.webp"
-                  alt=""
-                  width="1200"
-                  height="816"
-                  loading="lazy"
-                  decoding="async"
-                >
-                <span aria-hidden="true">Play demo</span>
-              </button>
-            </figure>
-          </article>
-
-          <article class="feature">
-            <div class="feature-copy">
-              <p class="feature-index">repository views</p>
+            </li>
+            <li class="step" style="--c: var(--green)">
+              <span class="step-tag">Repository views</span>
               <h3>Files and worktrees</h3>
               <p>Browse the repo and open files in the built-in editor, keep an eye on your Git worktrees, and check Claude and Codex usage without leaving the window.</p>
               <code>files + worktrees + usage</code>
-            </div>
-
-            <figure class="demo-window">
-              <button
-                class="demo-play"
-                type="button"
-                data-video="assets/file-worktree-views.mp4"
-                aria-label="Play the files and worktrees demo"
-              >
-                <img
-                  src="assets/file-worktree-views.webp"
-                  alt=""
-                  width="1200"
-                  height="816"
-                  loading="lazy"
-                  decoding="async"
-                >
-                <span aria-hidden="true">Play demo</span>
-              </button>
-            </figure>
-          </article>
-
-          <article class="feature" id="code-review">
-            <div class="feature-copy">
-              <p class="feature-index">code review</p>
+            </li>
+            <li class="step" id="code-review" style="--c: var(--amber)">
+              <span class="step-tag">Code review</span>
               <h3>Code Review</h3>
               <p>Review staged, unstaged, and new files in your terminal pane. Add comments to code or whole files, then send feedback with code context to a running agent.</p>
               <code>Ctrl+Alt+E · comment → send</code>
-            </div>
-
-            <figure class="demo-window">
-              <img
-                src="assets/flowmux-code-review.gif"
-                alt="Code Review: comment on changes and send feedback to an agent"
-                width="1200"
-                height="815"
-                loading="lazy"
-                decoding="async"
-              >
-            </figure>
-          </article>
-
-          <article class="feature" id="terminal-search">
-            <div class="feature-copy">
-              <p class="feature-index">terminal search</p>
+            </li>
+            <li class="step" id="terminal-search" style="--c: var(--amber)">
+              <span class="step-tag">Terminal search</span>
               <h3>Search terminal output</h3>
               <p>Search output across workspaces and terminal tabs. Each result shows its workspace and tab; click it or use the arrow keys and Enter to jump to the matching line, even in a hidden tab.</p>
               <code>Ctrl+Alt+Shift+F · search → jump</code>
-            </div>
-
-            <figure class="demo-window">
-              <img
-                src="assets/flowmux-search-terminals.gif"
-                alt="Search terminal output across workspaces and jump to matching lines"
-                width="1200"
-                height="815"
-                loading="lazy"
-                decoding="async"
-              >
-            </figure>
-          </article>
-
-          <article class="feature">
-            <div class="feature-copy">
-              <p class="feature-index">appearance</p>
+            </li>
+            <li class="step">
+              <span class="step-tag">Appearance</span>
               <h3>Themes</h3>
               <p>Switch between built-in themes, dark or light, or set your own terminal colors. Shortcuts can be rebound too, no restart needed.</p>
               <code>Options → Theme · Keybindings</code>
-            </div>
-
-            <figure class="demo-window">
-              <button
-                class="demo-play"
-                type="button"
-                data-video="assets/themes.mp4"
-                aria-label="Play the themes demo"
-              >
-                <img
-                  src="assets/themes.webp"
-                  alt=""
-                  width="1200"
-                  height="816"
-                  loading="lazy"
-                  decoding="async"
-                >
-                <span aria-hidden="true">Play demo</span>
-              </button>
-            </figure>
-          </article>
-
-          <article class="feature" id="team-workspace">
-            <div class="feature-copy">
-              <p class="feature-index">agent collaboration</p>
+            </li>
+            <li class="step" id="team-workspace" style="--c: var(--coral)">
+              <span class="step-tag">Agent collaboration</span>
               <h3>Team workspace</h3>
               <p>Give one lead agent a task. It delegates to Claude Code and Codex workers in visible split panes, collects their results, and asks for corrections. Follow every conversation and keep working with the same team.</p>
               <p>Install Flowmux Team from Options → Skills, create a Team workspace, and start your lead agent there.</p>
               <code>New Team Workspace</code>
-            </div>
-
-            <figure class="demo-window">
-              <img
-                src="assets/flowmux-team-workspace.gif"
-                alt="Team workspace: a lead agent delegates tasks to workers in visible split panes"
-                width="1200"
-                height="815"
-                loading="lazy"
-                decoding="async"
-              >
-            </figure>
-          </article>
-
-          <article class="feature" id="agent-office">
-            <div class="feature-copy">
-              <p class="feature-index">your agents at a glance</p>
+            </li>
+            <li class="step" id="agent-office" style="--c: var(--coral)">
+              <span class="step-tag">Your agents at a glance</span>
               <h3>AgentOffice</h3>
               <p>Watch your agents in a living pixel-art office. Each workspace with agents becomes a room where teammates work, wait for your input, or take a break. Status icons and speech bubbles show who needs attention.</p>
-              <p>Open the home icon in the Agents header. Select a room to take a closer look, or click a character to jump to its terminal. The office stays open as your team creates new split panes.</p>
+              <p>Open the home icon in the Agents header. Select a room to take a closer look, or click a character to jump to its terminal.</p>
               <code>Agents → AgentOffice</code>
-            </div>
-
-            <figure class="demo-window">
-              <img
-                src="assets/flowmux-agent-office.gif"
-                alt="AgentOffice: watch agents across workspaces and select a character to open its terminal"
-                width="1200"
-                height="815"
-                loading="lazy"
-                decoding="async"
-              >
-            </figure>
-          </article>
-
-          <article class="feature" id="session-flow">
-            <div class="feature-copy">
-              <p class="feature-index">agent forks</p>
+            </li>
+            <li class="step" id="session-flow" style="--c: var(--green)">
+              <span class="step-tag">Agent forks</span>
               <h3>Session Flow</h3>
-              <p>Try more than one fix without losing the conversation. Fork a Claude Code, Codex, or OpenCode session from the terminal menu, and the branch opens in a split on the right with the same history. Fork a fork to branch again.</p>
+              <p>Try more than one fix without losing the conversation. Fork a Claude Code or Codex session from the terminal menu, and the branch opens in a split on the right with the same history. Fork a fork to branch again.</p>
               <p>Session Flow draws the fork tree for the workspace. See where each branch came from, click a node to jump to its pane, or resume a closed branch in a new split.</p>
               <code>Right-click → Fork session</code>
-            </div>
-
-            <figure class="demo-window">
-              <button
-                class="demo-play"
-                type="button"
-                data-video="assets/flowmux-session-flow.mp4"
-                aria-label="Play the Session Flow demo"
-              >
-                <img
-                  src="assets/flowmux-session-flow.webp"
-                  alt=""
-                  width="1200"
-                  height="816"
-                  loading="lazy"
-                  decoding="async"
-                >
-                <span aria-hidden="true">Play demo</span>
-              </button>
-            </figure>
-          </article>
-
-          <article class="feature feature-previews">
-            <div class="feature-copy">
-              <p class="feature-index">file previews</p>
+            </li>
+            <li class="step">
+              <span class="step-tag">File previews</span>
               <h3>File previews</h3>
               <p>Ctrl+click an image path to open it. SVG stays sharp at any size, Lottie animations play right away, and Markdown previews refresh every time you save.</p>
               <code>image + animation + markdown</code>
-            </div>
-
-            <div class="preview-grid">
-              <figure class="demo-window">
-                <button
-                  class="demo-play"
-                  type="button"
-                  data-video="assets/image-viewer.mp4"
-                  aria-label="Play the image viewer demo"
-                >
-                  <img
-                    src="assets/image-viewer.webp"
-                    alt=""
-                    width="1200"
-                    height="816"
-                    loading="lazy"
-                    decoding="async"
-                  >
-                  <span aria-hidden="true">Play demo</span>
-                </button>
-              </figure>
-
-              <figure class="demo-window">
-                <button
-                  class="demo-play"
-                  type="button"
-                  data-video="assets/markdown-viewer.mp4"
-                  aria-label="Play the Markdown live preview demo"
-                >
-                  <img
-                    src="assets/markdown-viewer.webp"
-                    alt=""
-                    width="1200"
-                    height="734"
-                    loading="lazy"
-                    decoding="async"
-                  >
-                  <span aria-hidden="true">Play demo</span>
-                </button>
-              </figure>
-            </div>
-          </article>
+            </li>
+          </ol>
         </section>
 
-        <section class="feature-grid-section" aria-labelledby="daily-features">
-          <div class="feature-grid-heading">
-            <p class="section-kicker"><span>workspace</span></p>
-            <h2 id="daily-features">Workspace tools</h2>
-            <p>Keybindings, session recovery, navigation, usage, and browser state.</p>
-          </div>
+        <header class="section-head" id="tools">
+          <h2>Workspace tools</h2>
+          <p>Keybindings, session recovery, navigation, usage, and browser state.</p>
+        </header>
 
-          <div class="feature-grid">
-            <article>
-              <span>keys</span>
-              <h3>Keybindings</h3>
-              <p>Rebinds shortcuts in Options and applies changes without a restart.</p>
-            </article>
-            <article>
-              <span>resume</span>
-              <h3>Session restore</h3>
-              <p>Restores layouts, terminal scrollback, tabs, and browser sessions.</p>
-            </article>
-            <article>
-              <span>agents</span>
-              <h3>Agent Bar</h3>
-              <p>Shows active agents and provides pane focus and stop controls.</p>
-            </article>
-            <article>
-              <span>usage</span>
-              <h3>AI usage</h3>
-              <p>Shows account usage limits from the Agent Bar.</p>
-            </article>
-            <article>
-              <span>browser</span>
-              <h3>Browser state</h3>
-              <p>Stores browser history, permissions, and downloads.</p>
-            </article>
-            <article>
-              <span>navigate</span>
-              <h3>Quick open</h3>
-              <p>Opens workspaces, panes, tabs, commands, and files.</p>
-            </article>
-          </div>
+        <section class="tools" aria-label="Workspace tools">
+          <article><h3>Keybindings</h3><p>Rebind shortcuts in Options and apply changes without a restart.</p></article>
+          <article><h3>Session restore</h3><p>Restores layouts, terminal scrollback, tabs, and browser sessions.</p></article>
+          <article><h3>Agent Bar</h3><p>Shows active agents and provides pane focus and stop controls.</p></article>
+          <article><h3>AI usage</h3><p>Shows account usage limits from the Agent Bar.</p></article>
+          <article><h3>Browser state</h3><p>Stores browser history, permissions, and downloads.</p></article>
+          <article><h3>Quick open</h3><p>Opens workspaces, panes, tabs, commands, and files.</p></article>
         </section>
 
-      </main>
+        <header class="section-head center" id="faq">
+          <h2>Questions</h2>
+        </header>
 
-      <footer>
-        <a class="brand" href="#top">
-          <img src="assets/flowmux.svg" alt="" width="30" height="30">
+        <section class="faq" aria-label="Frequently asked questions">
+          <details open>
+            <summary>Which AI coding agents does flowmux work with?</summary>
+            <p>Claude Code and Codex. flowmux tracks whether each agent is working, waiting for you, or done, and can run several of them side by side in panes and tabs.</p>
+          </details>
+          <details>
+            <summary>Which platforms are supported?</summary>
+            <p>Ubuntu 24.04 or newer on amd64. A macOS preview is available for Apple Silicon.</p>
+          </details>
+          <details>
+            <summary>How do I install it?</summary>
+            <p>Run <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>. The installer downloads the latest release and verifies its SHA-256 checksum. You can also download packages directly from GitHub Releases.</p>
+          </details>
+          <details>
+            <summary>How do agents control the browser?</summary>
+            <p>Through the flowmux CLI. An agent can open a page, take a snapshot, fill in fields, and click, while the browser stays visible next to its terminal.</p>
+          </details>
+          <details>
+            <summary>Is flowmux free?</summary>
+            <p>Yes. flowmux is open source under GPL-3.0-or-later.</p>
+          </details>
+        </section>
+      </div>
+
+      <section class="closing">
+        <h2>Give every agent its own pane</h2>
+        <p>Install flowmux and start your first agent workspace.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/flowmux-ai/flowmux/releases/latest">Download latest release</a>
+          <a class="btn btn-ghost" href="https://github.com/flowmux-ai/flowmux">View on GitHub</a>
+        </div>
+        <div class="install-command">
+          <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
+          <button type="button" data-copied="Copied" data-failed="Copy failed" aria-label="Copy install command">Copy</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="inner">
+        <a class="brand" href="#top" translate="no">
+          <img src="assets/flowmux.svg" alt="" width="26" height="26">
           <span>flowmux</span>
         </a>
-        <p>Agent Workflow Multiplexer Terminal</p>
-        <p>GPL-3.0-or-later</p>
-      </footer>
-    </div>
+        <span>Agent Workflow Multiplexer Terminal</span>
+        <a href="https://github.com/flowmux-ai/flowmux">GitHub</a>
+        <a href="https://github.com/flowmux-ai/flowmux/releases">Releases</a>
+        <a href="ko/" hreflang="ko" lang="ko">한국어</a>
+        <span>GPL-3.0-or-later</span>
+      </div>
+    </footer>
 
-    <script>
-      const copyButton = document.querySelector(".install-command button");
-      copyButton.addEventListener("click", async () => {
-        const label = copyButton.textContent;
-        try {
-          await navigator.clipboard.writeText(copyButton.previousElementSibling.textContent);
-          copyButton.textContent = "Copied";
-        } catch {
-          copyButton.textContent = "Copy failed";
-        }
-        setTimeout(() => copyButton.textContent = label, 1600);
-      });
-
-      for (const button of document.querySelectorAll(".demo-play")) {
-        button.addEventListener("click", () => {
-          const image = button.querySelector("img");
-          const video = document.createElement("video");
-
-          video.src = button.dataset.video;
-          video.poster = image.currentSrc;
-          video.width = Number(image.getAttribute("width"));
-          video.height = Number(image.getAttribute("height"));
-          video.preload = "none";
-          video.controls = true;
-          video.autoplay = true;
-          video.loop = true;
-          video.muted = true;
-          video.playsInline = true;
-          video.setAttribute("aria-label", button.getAttribute("aria-label"));
-
-          button.replaceWith(video);
-          void video.play();
-        }, { once: true });
-      }
-    </script>
+    <script src="site.js" defer></script>
   </body>
 </html>
