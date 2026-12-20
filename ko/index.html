@@ -8,7 +8,7 @@
     <title>flowmux — AI 에이전트 워크플로 멀티플렉서 터미널</title>
     <meta
       name="description"
-      content="flowmux는 Claude Code, Codex 같은 AI 코딩 에이전트를 위한 Linux용 GTK4 터미널 멀티플렉서입니다. 에이전트가 직접 조작하는 인앱 브라우저를 갖추고 있습니다."
+      content="flowmux는 Claude Code, Codex 같은 AI 코딩 에이전트를 위한 Windows, macOS, Linux용 터미널 멀티플렉서입니다. 에이전트가 직접 조작하는 인앱 브라우저를 갖추고 있습니다."
     >
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://flowmux.org/ko/">
@@ -25,12 +25,12 @@
     <meta property="og:title" content="flowmux — AI 에이전트 워크플로 멀티플렉서 터미널">
     <meta
       property="og:description"
-      content="AI 코딩 에이전트를 위한 Linux용 GTK4 터미널 멀티플렉서. 에이전트가 직접 조작하는 인앱 브라우저를 갖추고 있습니다."
+      content="AI 코딩 에이전트를 위한 Windows, macOS, Linux용 터미널 멀티플렉서. 에이전트가 직접 조작하는 인앱 브라우저를 갖추고 있습니다."
     >
     <meta property="og:url" content="https://flowmux.org/ko/">
-    <meta property="og:image" content="https://flowmux.org/assets/flowmux-workspace.png">
-    <meta property="og:image:width" content="1706">
-    <meta property="og:image:height" content="1122">
+    <meta property="og:image" content="https://flowmux.org/assets/desktop/browser.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="820">
     <meta property="og:image:alt" content="AI 코딩 에이전트와 인앱 브라우저가 열린 flowmux 터미널 워크스페이스">
     <meta name="twitter:card" content="summary_large_image">
 
@@ -71,7 +71,7 @@
         <div class="horizon" aria-hidden="true"></div>
 
         <div class="hero-copy">
-          <h1>AI 에이전트를 위한 네이티브 터미널 워크스페이스</h1>
+          <h1>AI 에이전트를 위한 터미널 워크스페이스</h1>
           <p class="hero-lede">
             Claude Code와 Codex를 터미널 패널, 브라우저 제어, 작업 상태 알림과 함께 실행하세요.
           </p>
@@ -83,22 +83,13 @@
             <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
             <button type="button" data-copied="복사됨" data-failed="복사 실패" aria-label="설치 명령어 복사">복사</button>
           </div>
-          <p class="install-note">Ubuntu 24.04+ amd64 · macOS Apple Silicon 프리뷰 (DMG 릴리스 필요) · SHA-256 검증</p>
+          <p class="install-note">Ubuntu 22.04+ (amd64 / arm64) · macOS Apple Silicon<br><a href="https://github.com/flowmux-ai/flowmux/releases/latest">Windows x64 설치 파일</a> · <a href="https://github.com/flowmux-ai/flowmux/blob/main/docs/setup.md">설치 및 GTK 이전 가이드</a></p>
         </div>
 
         <div class="hero-stage">
           <figure class="app-window">
             <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>flowmux</span></div>
-            <iframe
-              src="https://www.youtube.com/embed/9o_WNinRjGY"
-              title="flowmux 소개 영상"
-              width="1280"
-              height="720"
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen
-            ></iframe>
+            <video controls playsinline preload="none" width="1280" height="820" poster="../assets/desktop/split.png" src="../assets/desktop/workspace.mp4" aria-label="Flowmux 작업 화면 시연"></video>
           </figure>
         </div>
       </section>
@@ -113,7 +104,7 @@
           <div>
             <p class="k">라이선스</p>
             <p class="v">오픈 소스</p>
-            <small>네이티브 GTK4 · GPL-3.0-or-later</small>
+            <small>Electron · Rust · GPL-3.0-or-later</small>
           </div>
         </div>
 
@@ -126,20 +117,20 @@
           <div class="tour-stage">
             <figure class="stage-window">
               <div class="stage-screen">
-                <div class="layer is-active"><video muted loop playsinline preload="none" width="1200" height="816" poster="../assets/agent-notifications.webp" data-src="../assets/agent-notifications.mp4" aria-label="에이전트 알림 데모"></video></div>
-                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="../assets/browser-control.webp" data-src="../assets/browser-control.mp4" aria-label="인앱 브라우저 데모"></video></div>
-                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="../assets/split-panes.webp" data-src="../assets/split-panes.mp4" aria-label="패널과 탭 데모"></video></div>
-                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="../assets/overview-mode.webp" data-src="../assets/overview-mode.mp4" aria-label="개요 모드 데모"></video></div>
-                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="../assets/file-worktree-views.webp" data-src="../assets/file-worktree-views.mp4" aria-label="파일과 워크트리 데모"></video></div>
-                <div class="layer"><img data-src="../assets/flowmux-code-review.gif" alt="코드 리뷰: 변경 사항에 코멘트를 달고 에이전트에게 피드백 보내기" width="1200" height="815" decoding="async"></div>
-                <div class="layer"><img data-src="../assets/flowmux-search-terminals.gif" alt="워크스페이스 전체의 터미널 출력을 검색하고 일치하는 줄로 이동" width="1200" height="815" decoding="async"></div>
-                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="../assets/themes.webp" data-src="../assets/themes.mp4" aria-label="테마 데모"></video></div>
-                <div class="layer"><img data-src="../assets/flowmux-team-workspace.gif" alt="팀 워크스페이스: 리드 에이전트가 분할 패널의 작업자에게 일을 나눠 줌" width="1200" height="815" decoding="async"></div>
-                <div class="layer"><img data-src="../assets/flowmux-agent-office.gif" alt="AgentOffice: 워크스페이스의 에이전트를 보고 캐릭터를 눌러 터미널 열기" width="1200" height="815" decoding="async"></div>
-                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="../assets/flowmux-session-flow.webp" data-src="../assets/flowmux-session-flow.mp4" aria-label="Session Flow 데모"></video></div>
+                <div class="layer is-active"><img width="1280" height="820" data-src="../assets/desktop/notifications.png" alt="에이전트 알림" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/browser.png" alt="인앱 브라우저" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/split.png" alt="패널과 탭" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/overview.png" alt="개요 모드" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/files.png" alt="파일과 워크트리" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/review.png" alt="코드 리뷰: 변경 사항에 코멘트를 달고 에이전트에게 피드백 보내기" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/search.png" alt="워크스페이스 전체의 터미널 출력을 검색하고 일치하는 줄로 이동" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/theme.png" alt="테마" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/team.png" alt="팀 워크스페이스: 리드 에이전트가 분할 패널의 작업자에게 일을 나눠 줌" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/office.png" alt="AgentOffice: 워크스페이스의 에이전트를 보고 캐릭터를 눌러 터미널 열기" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/sessions-lineage.png" alt="Session Flow" decoding="async"></div>
                 <div class="layer layer-pair">
-                  <video muted loop playsinline preload="none" width="1200" height="816" poster="../assets/image-viewer.webp" data-src="../assets/image-viewer.mp4" aria-label="이미지 뷰어 데모"></video>
-                  <video muted loop playsinline preload="none" width="1200" height="734" poster="../assets/markdown-viewer.webp" data-src="../assets/markdown-viewer.mp4" aria-label="Markdown 실시간 미리보기 데모"></video>
+                  <img width="1280" height="820" data-src="../assets/desktop/image.png" alt="이미지 뷰어" decoding="async">
+                  <img width="1280" height="820" data-src="../assets/desktop/markdown.png" alt="Markdown 실시간 미리보기" decoding="async">
                 </div>
               </div>
             </figure>
@@ -263,11 +254,11 @@
           </details>
           <details>
             <summary>어떤 플랫폼을 지원하나요?</summary>
-            <p>amd64의 Ubuntu 24.04 이상을 지원합니다. Apple Silicon용 macOS 프리뷰도 있습니다.</p>
+            <p>Windows x64, Apple Silicon Mac, Ubuntu 22.04 이상(amd64, arm64)을 지원합니다.</p>
           </details>
           <details>
             <summary>어떻게 설치하나요?</summary>
-            <p><code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>를 실행하세요. 설치 스크립트가 최신 릴리스를 내려받고 SHA-256 체크섬을 검증합니다. GitHub Releases에서 패키지를 직접 받을 수도 있습니다.</p>
+            <p>Windows에서는 릴리스 페이지의 설치 EXE를 실행하거나 ZIP 전체를 새 폴더에 풀어 주세요. Ubuntu와 macOS에서는 다음 명령으로 SHA-256을 검증한 후 설치합니다. <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code></p>
           </details>
           <details>
             <summary>에이전트는 브라우저를 어떻게 조작하나요?</summary>

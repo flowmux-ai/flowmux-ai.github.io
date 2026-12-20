@@ -27,6 +27,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Verify published desktop assets before switching Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/flowmux-ai/flowmux/releases/latest | python3 test-desktop.py --live
+
       - name: Test installer
         run: ./test-install.sh
 
@@ -39,9 +44,10 @@ jobs:
         run: |
           mkdir _site
           cp index.html install.sh update-macos-dmg.sh styles.css site.js robots.txt sitemap.xml google8ef6ae6d5003d1da.html _site/
-          cp check-thorvg.py install-thorvg-macos.sh install-thorvg.sh _site/
-          cp -R patches _site/
-          cp -R assets ko _site/
+          mkdir _site/assets
+          cp assets/flowmux.svg assets/flowmux-180.png _site/assets/
+          cp -R assets/desktop _site/assets/
+          cp -R ko _site/
           gh api 'repos/flowmux-ai/flowmux/releases?per_page=100' --paginate --jq '.[] | .assets[] | @json' > "$RUNNER_TEMP/flowmux-assets.jsonl"
           for page in _site/index.html _site/ko/index.html; do
             python3 update-install-count.py "$RUNNER_TEMP/flowmux-assets.jsonl" "$page"

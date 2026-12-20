@@ -20,11 +20,6 @@ confirm() {
     case "$answer" in ""|y|Y|yes|YES) ;; *) die "installation cancelled" ;; esac
 }
 
-if [ -x /opt/homebrew/bin/brew ]; then
-    PATH="${PATH}:/opt/homebrew/bin:/opt/homebrew/sbin"
-    export PATH
-fi
-
 system=$(uname -s)
 case "$system" in
     Linux) required_commands="curl sha256sum mktemp apt-get dpkg id" ;;
@@ -47,12 +42,12 @@ if [ "$system" = Darwin ]; then
     done
 else
     architecture=$(dpkg --print-architecture)
-    [ "$architecture" = amd64 ] || die "unsupported architecture '$architecture' (amd64 is required)"
+    case "$architecture" in amd64|arm64) ;; *) die "unsupported architecture '$architecture' (amd64 or arm64 required)" ;; esac
     if [ -r /etc/os-release ]; then
         # shellcheck disable=SC1091
         . /etc/os-release
-        if [ "${ID:-}" = ubuntu ] && dpkg --compare-versions "${VERSION_ID:-0}" lt 24.04; then
-            die "Ubuntu ${VERSION_ID:-unknown} is unsupported; Ubuntu 24.04 or later is required"
+        if [ "${ID:-}" = ubuntu ] && dpkg --compare-versions "${VERSION_ID:-0}" lt 22.04; then
+            die "Ubuntu ${VERSION_ID:-unknown} is unsupported; Ubuntu 22.04 or later is required"
         fi
     fi
 fi
@@ -71,6 +66,9 @@ patch=${minor_patch#*.}
 [ "$minor_patch" != "$version" ] && [ "$patch" != "$minor_patch" ] \
     && [ "${patch#*.}" = "$patch" ] || die "invalid release tag '$tag'"
 
+if [ "${version%%.*}" = 0 ] && [ "${minor_patch%%.*}" -lt 17 ]; then
+    die "Flowmux Desktop 0.17.0 or later must be published before installing"
+fi
 temporary_directory=$(mktemp -d)
 mountpoint=
 install_stage=
@@ -93,7 +91,7 @@ trap 'exit 1' HUP INT TERM
 if [ "$system" = Darwin ]; then
     package="flowmux-${version}-aarch64-apple-darwin.dmg"
 else
-    package="flowmux_${version}_amd64.deb"
+    package="flowmux-desktop_${version}_${architecture}.deb"
 fi
 release_url="https://github.com/flowmux-ai/flowmux/releases/download/${tag}"
 
@@ -111,31 +109,7 @@ if [ "$system" = Darwin ]; then
     hdiutil attach -readonly -nobrowse -mountpoint "$temporary_directory/mount" "$temporary_directory/$package"
     mountpoint="$temporary_directory/mount"
     codesign --verify --deep --strict "$mountpoint/Flowmux.app"
-    if ! command -v brew >/dev/null 2>&1; then
-        confirm "Homebrew is required. Install it and Apple's command-line tools if needed?"
-        curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh -o "$temporary_directory/homebrew.sh"
-        /bin/bash "$temporary_directory/homebrew.sh" </dev/tty
-        PATH="${PATH}:/opt/homebrew/bin:/opt/homebrew/sbin"
-        export PATH
-    fi
-    [ "$(brew --prefix)" = /opt/homebrew ] || die "macOS artifacts require Homebrew at /opt/homebrew"
-    missing_formulas=
-    for formula in gtk4 libadwaita vte3; do
-        if ! brew list --versions "$formula" >/dev/null 2>&1; then
-            missing_formulas="$missing_formulas $formula"
-        fi
-    done
-    if [ -n "$missing_formulas" ]; then
-        confirm "Install required Homebrew libraries:$missing_formulas?"
-        # Formula names come only from the fixed list above.
-        brew install $missing_formulas
-    fi
-    for helper in check-thorvg.py install-thorvg-macos.sh install-thorvg.sh; do
-        curl -fsSL "https://flowmux.org/$helper" -o "$temporary_directory/$helper"
-    done
-    mkdir "$temporary_directory/patches"
-    curl -fsSL "https://flowmux.org/patches/thorvg-1.0.6-object-base-type.patch" -o "$temporary_directory/patches/thorvg-1.0.6-object-base-type.patch"
-    /bin/bash "$temporary_directory/install-thorvg-macos.sh"
+    confirm "Install Flowmux $version in $app_dir? Quit existing sessions and back up your profile first."
     mkdir -p "$app_dir" "$bin_dir"
     if [ -d "$app/Contents/MacOS" ] && [ ! -L "$app" ]; then
         # Same in-place replacement as the in-app updater: running instances
@@ -165,7 +139,7 @@ if [ "$system" = Darwin ]; then
         ln -sfn "$app/Contents/MacOS/$name" "$bin_dir/$name"
     done
     echo "==> CLI links: $bin_dir/flowmux and $bin_dir/flowmuxctl (add $bin_dir to PATH if needed)"
-    echo "==> Preview: Homebrew runtime libraries required; Developer ID signing and notarization are not available yet."
+    echo "==> Open Flowmux.app to continue. Keep your existing GTK profile until migration is verified."
     exit 0
 fi
 

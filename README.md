@@ -16,23 +16,11 @@ Open `http://localhost:4173`.
 `https://flowmux.org/install.sh`. It resolves the latest flowmux GitHub
 Release and verifies the selected asset's SHA-256 before installation:
 
-- Ubuntu 24.04+ / amd64: installs `flowmux_VERSION_amd64.deb` with `apt`.
-- macOS / Apple Silicon: mounts `flowmux-VERSION-aarch64-apple-darwin.dmg`
-  read-only, verifies the app signature, installs missing `gtk4`, `libadwaita`,
-  and `vte3` Homebrew libraries, and copies the app to `~/Applications`.
-  Homebrew must already be installed at `/opt/homebrew`. CLI symlinks are
-  created in `~/.local/bin`; add that directory to PATH if needed.
+- Ubuntu 22.04+ on amd64 and arm64 uses the matching `flowmux-desktop_VERSION_ARCH.deb`.
+- macOS on Apple Silicon verifies the DMG and application, requests confirmation and installs the self-contained app under `~/Applications`. Add `~/.local/bin` to PATH for CLI links. Override the directories with `FLOWMUX_MACOS_APP_DIR` and `FLOWMUX_MACOS_BIN_DIR`.
+- Windows x64 users can download the setup EXE or extract the full portable ZIP from Releases.
 
-On macOS, `FLOWMUX_MACOS_APP_DIR` and `FLOWMUX_MACOS_BIN_DIR` override the
-installation directories. Quit the destination app before updating; the
-installer never terminates a running session. The app remains an ad-hoc-signed
-preview without Developer ID signing or notarization; Gatekeeper may block it.
-It is not a standalone app, and its in-app updater still builds from source.
-
-The latest release must contain the platform asset and checksum. Until a
-release with a macOS DMG is published, macOS installation stops with a missing
-asset message before modifying the installed app. No source-build fallback
-is used.
+Merge this change after flowmux-ai/flowmux#32 has shipped as a stable 0.17.0 or newer release. Pages checks the live asset names and digests before deploying. Keep prior GTK data until the supported workspaces, settings and recent output have been checked. Signing availability and upgrade instructions are in the [desktop guide](https://github.com/flowmux-ai/flowmux/blob/main/docs/setup.md).
 
 Run its isolated command-flow test with:
 

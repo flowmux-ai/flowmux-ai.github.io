@@ -14,7 +14,6 @@ for (const button of document.querySelectorAll(".install-command button")) {
 const steps = [...document.querySelectorAll(".step")];
 const layers = [...document.querySelectorAll(".layer")];
 const dots = [...document.querySelectorAll(".stage-progress button")];
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function load(layer) {
   for (const media of layer?.querySelectorAll("[data-src]") ?? []) {
@@ -31,16 +30,11 @@ function activate(index) {
     layer.classList.toggle("is-active", on);
     layer.setAttribute("aria-hidden", !on);
     if (on) load(layer);
-    for (const video of layer.querySelectorAll("video")) {
-      if (on && !calm) void video.play().catch(() => {});
-      else video.pause();
-    }
   });
   load(layers[index + 1]);
 }
 
 if (steps.length) {
-  for (const video of document.querySelectorAll(".layer video")) video.controls = true;
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) if (entry.isIntersecting) activate(steps.indexOf(entry.target));

@@ -8,7 +8,7 @@
     <title>flowmux — Agent Workflow Multiplexer Terminal</title>
     <meta
       name="description"
-      content="flowmux is a GTK4 terminal multiplexer for Linux built for AI coding agents — Claude Code and Codex — with an in-app browser agents can drive."
+      content="flowmux is a terminal multiplexer for Windows, macOS and Linux built for AI coding agents — Claude Code and Codex — with an in-app browser agents can drive."
     >
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://flowmux.org/">
@@ -25,12 +25,12 @@
     <meta property="og:title" content="flowmux — Agent Workflow Multiplexer Terminal">
     <meta
       property="og:description"
-      content="A GTK4 terminal multiplexer for Linux built for AI coding agents, with an in-app browser agents can drive."
+      content="A terminal multiplexer for Windows, macOS and Linux built for AI coding agents, with an in-app browser agents can drive."
     >
     <meta property="og:url" content="https://flowmux.org/">
-    <meta property="og:image" content="https://flowmux.org/assets/flowmux-workspace.png">
-    <meta property="og:image:width" content="1706">
-    <meta property="og:image:height" content="1122">
+    <meta property="og:image" content="https://flowmux.org/assets/desktop/browser.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="820">
     <meta property="og:image:alt" content="flowmux terminal workspace with AI coding agents and an in-app browser">
     <meta name="twitter:card" content="summary_large_image">
 
@@ -57,9 +57,9 @@
             "name": "flowmux",
             "alternateName": "flowmux terminal",
             "url": "https://flowmux.org/",
-            "description": "A GTK4 terminal multiplexer for Linux built for AI coding agents, with an in-app browser agents can drive.",
+            "description": "A terminal multiplexer for Windows, macOS and Linux built for AI coding agents, with an in-app browser agents can drive.",
             "applicationCategory": "DeveloperApplication",
-            "operatingSystem": "Linux, macOS",
+            "operatingSystem": "Windows, Linux, macOS",
             "isAccessibleForFree": true,
             "downloadUrl": "https://github.com/flowmux-ai/flowmux/releases/latest",
             "sameAs": ["https://github.com/flowmux-ai/flowmux"],
@@ -103,7 +103,7 @@
         <div class="horizon" aria-hidden="true"></div>
 
         <div class="hero-copy">
-          <h1>Native AI agent terminal workspace</h1>
+          <h1>AI agent terminal workspace</h1>
           <p class="hero-lede">
             Run Claude Code and Codex with terminal panes, browser control, and task signals.
           </p>
@@ -115,22 +115,13 @@
             <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
             <button type="button" data-copied="Copied" data-failed="Copy failed" aria-label="Copy install command">Copy</button>
           </div>
-          <p class="install-note">Ubuntu 24.04+ amd64 · macOS Apple Silicon preview (DMG release required) · SHA-256 verified</p>
+          <p class="install-note">Ubuntu 22.04+ (amd64 / arm64) · macOS Apple Silicon<br><a href="https://github.com/flowmux-ai/flowmux/releases/latest">Windows x64 setup</a> · <a href="https://github.com/flowmux-ai/flowmux/blob/main/docs/setup.md">Install and migrate from GTK</a></p>
         </div>
 
         <div class="hero-stage">
           <figure class="app-window">
             <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>flowmux</span></div>
-            <iframe
-              src="https://www.youtube.com/embed/9o_WNinRjGY"
-              title="flowmux intro video"
-              width="1280"
-              height="720"
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen
-            ></iframe>
+            <video controls playsinline preload="none" width="1280" height="820" poster="assets/desktop/split.png" src="assets/desktop/workspace.mp4" aria-label="Flowmux workspace walkthrough"></video>
           </figure>
         </div>
       </section>
@@ -145,7 +136,7 @@
           <div>
             <p class="k">License</p>
             <p class="v">Open source</p>
-            <small>Native GTK4 · GPL-3.0-or-later</small>
+            <small>Electron · Rust · GPL-3.0-or-later</small>
           </div>
         </div>
 
@@ -158,20 +149,20 @@
           <div class="tour-stage">
             <figure class="stage-window">
               <div class="stage-screen">
-                <div class="layer is-active"><video muted loop playsinline preload="none" width="1200" height="816" poster="assets/agent-notifications.webp" data-src="assets/agent-notifications.mp4" aria-label="Agent notifications demo"></video></div>
-                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="assets/browser-control.webp" data-src="assets/browser-control.mp4" aria-label="In-app browser demo"></video></div>
-                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="assets/split-panes.webp" data-src="assets/split-panes.mp4" aria-label="Panes and tabs demo"></video></div>
-                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="assets/overview-mode.webp" data-src="assets/overview-mode.mp4" aria-label="Overview mode demo"></video></div>
-                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="assets/file-worktree-views.webp" data-src="assets/file-worktree-views.mp4" aria-label="Files and worktrees demo"></video></div>
-                <div class="layer"><img data-src="assets/flowmux-code-review.gif" alt="Code Review: comment on changes and send feedback to an agent" width="1200" height="815" decoding="async"></div>
-                <div class="layer"><img data-src="assets/flowmux-search-terminals.gif" alt="Search terminal output across workspaces and jump to matching lines" width="1200" height="815" decoding="async"></div>
-                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="assets/themes.webp" data-src="assets/themes.mp4" aria-label="Themes demo"></video></div>
-                <div class="layer"><img data-src="assets/flowmux-team-workspace.gif" alt="Team workspace: a lead agent delegates tasks to workers in visible split panes" width="1200" height="815" decoding="async"></div>
-                <div class="layer"><img data-src="assets/flowmux-agent-office.gif" alt="AgentOffice: watch agents across workspaces and select a character to open its terminal" width="1200" height="815" decoding="async"></div>
-                <div class="layer"><video muted loop playsinline preload="none" width="1200" height="816" poster="assets/flowmux-session-flow.webp" data-src="assets/flowmux-session-flow.mp4" aria-label="Session Flow demo"></video></div>
+                <div class="layer is-active"><img width="1280" height="820" data-src="assets/desktop/notifications.png" alt="Agent notifications" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="assets/desktop/browser.png" alt="In-app browser" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="assets/desktop/split.png" alt="Panes and tabs" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="assets/desktop/overview.png" alt="Overview mode" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="assets/desktop/files.png" alt="Files and worktrees" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="assets/desktop/review.png" alt="Code Review: comment on changes and send feedback to an agent" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="assets/desktop/search.png" alt="Search terminal output across workspaces and jump to matching lines" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="assets/desktop/theme.png" alt="Themes" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="assets/desktop/team.png" alt="Team workspace: a lead agent delegates tasks to workers in visible split panes" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="assets/desktop/office.png" alt="AgentOffice: watch agents across workspaces and select a character to open its terminal" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="assets/desktop/sessions-lineage.png" alt="Session Flow" decoding="async"></div>
                 <div class="layer layer-pair">
-                  <video muted loop playsinline preload="none" width="1200" height="816" poster="assets/image-viewer.webp" data-src="assets/image-viewer.mp4" aria-label="Image viewer demo"></video>
-                  <video muted loop playsinline preload="none" width="1200" height="734" poster="assets/markdown-viewer.webp" data-src="assets/markdown-viewer.mp4" aria-label="Markdown live preview demo"></video>
+                  <img width="1280" height="820" data-src="assets/desktop/image.png" alt="Image viewer" decoding="async">
+                  <img width="1280" height="820" data-src="assets/desktop/markdown.png" alt="Markdown live preview" decoding="async">
                 </div>
               </div>
             </figure>
@@ -295,11 +286,11 @@
           </details>
           <details>
             <summary>Which platforms are supported?</summary>
-            <p>Ubuntu 24.04 or newer on amd64. A macOS preview is available for Apple Silicon.</p>
+            <p>Windows x64, Apple Silicon Macs and Ubuntu 22.04 or newer on amd64 and arm64.</p>
           </details>
           <details>
             <summary>How do I install it?</summary>
-            <p>Run <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>. The installer downloads the latest release and verifies its SHA-256 checksum. You can also download packages directly from GitHub Releases.</p>
+            <p>On Windows, run the setup EXE from Releases or extract the entire ZIP into a new folder. On Ubuntu and macOS the following command verifies SHA-256 before installing. <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code></p>
           </details>
           <details>
             <summary>How do agents control the browser?</summary>
