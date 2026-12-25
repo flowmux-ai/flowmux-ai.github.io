@@ -115,7 +115,11 @@
             <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
             <button type="button" data-copied="Copied" data-failed="Copy failed" aria-label="Copy install command">Copy</button>
           </div>
-          <p class="install-note">Ubuntu 24.04+ amd64 · macOS Apple Silicon preview (DMG release required) · SHA-256 verified</p>
+          <div class="install-command">
+            <code translate="no">irm https://flowmux.org/install.ps1 | iex</code>
+            <button type="button" data-copied="Copied" data-failed="Copy failed" aria-label="Copy Windows PowerShell install command">Copy</button>
+          </div>
+          <p class="install-note">Shell: Ubuntu 24.04+ amd64 · macOS Apple Silicon preview (DMG release required) · PowerShell: Windows 10/11 x64, per-user setup · SHA-256 verified</p>
         </div>
 
         <div class="hero-stage">
@@ -322,6 +326,10 @@
         <div class="install-command">
           <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
           <button type="button" data-copied="Copied" data-failed="Copy failed" aria-label="Copy install command">Copy</button>
+        </div>
+        <div class="install-command">
+          <code translate="no">irm https://flowmux.org/install.ps1 | iex</code>
+          <button type="button" data-copied="Copied" data-failed="Copy failed" aria-label="Copy Windows PowerShell install command">Copy</button>
         </div>
       </section>
     </main>

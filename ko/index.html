@@ -83,7 +83,11 @@
             <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
             <button type="button" data-copied="복사됨" data-failed="복사 실패" aria-label="설치 명령어 복사">복사</button>
           </div>
-          <p class="install-note">Ubuntu 24.04+ amd64 · macOS Apple Silicon 프리뷰 (DMG 릴리스 필요) · SHA-256 검증</p>
+          <div class="install-command">
+            <code translate="no">irm https://flowmux.org/install.ps1 | iex</code>
+            <button type="button" data-copied="복사됨" data-failed="복사 실패" aria-label="Windows PowerShell 설치 명령어 복사">복사</button>
+          </div>
+          <p class="install-note">셸: Ubuntu 24.04+ amd64 · macOS Apple Silicon 프리뷰 (DMG 릴리스 필요) · PowerShell: Windows 10/11 x64, 사용자별 설치 · SHA-256 검증</p>
         </div>
 
         <div class="hero-stage">
@@ -290,6 +294,10 @@
         <div class="install-command">
           <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
           <button type="button" data-copied="복사됨" data-failed="복사 실패" aria-label="설치 명령어 복사">복사</button>
+        </div>
+        <div class="install-command">
+          <code translate="no">irm https://flowmux.org/install.ps1 | iex</code>
+          <button type="button" data-copied="복사됨" data-failed="복사 실패" aria-label="Windows PowerShell 설치 명령어 복사">복사</button>
         </div>
       </section>
     </main>

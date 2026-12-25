@@ -30,6 +30,13 @@ jobs:
       - name: Test installer
         run: ./test-install.sh
 
+      - name: Check Windows installer script
+        shell: pwsh
+        run: |
+          $null = [scriptblock]::Create((Get-Content -Raw install.ps1))
+          $out = pwsh -NoProfile -Command 'Get-Content -Raw install.ps1 | Invoke-Expression' 2>&1 | Out-String
+          if ($out -notmatch 'this script is for Windows') { throw "Unexpected output: $out" }
+
       - name: Test install count
         run: python3 test-install-count.py
 
@@ -38,7 +45,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir _site
-          cp index.html install.sh update-macos-dmg.sh styles.css site.js robots.txt sitemap.xml google8ef6ae6d5003d1da.html _site/
+          cp index.html install.sh install.ps1 update-macos-dmg.sh styles.css site.js robots.txt sitemap.xml google8ef6ae6d5003d1da.html _site/
           cp check-thorvg.py install-thorvg-macos.sh install-thorvg.sh _site/
           cp -R patches _site/
           cp -R assets ko _site/
