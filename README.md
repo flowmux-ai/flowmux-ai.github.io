@@ -38,9 +38,13 @@ is used.
 `https://flowmux.org/install.ps1`. Run `irm https://flowmux.org/install.ps1 | iex`
 in PowerShell. It downloads `flowmux-desktop_VERSION_amd64.exe` from the latest
 release, checks its SHA-256 and Authenticode status and runs the per-user setup
-silently. A running Flowmux, including a host kept by **Keep running**, stops the
+silently, or installs the portable ZIP when a release has no setup EXE. It then
+offers Git and GitHub CLI through winget and the agent setup from the matching
+flowmux release tag. A running Flowmux, including a host kept by **Keep running**, stops the
 setup with exit code 7 before any file changes. `FLOWMUX_INSTALL_VERSION` selects
-a release and `FLOWMUX_INSTALL_DIR` sets the folder for a first installation.
+a release and `FLOWMUX_INSTALL_DIR` sets the folder for a first installation,
+`FLOWMUX_INSTALL_PACKAGE=zip` forces the portable copy, `FLOWMUX_INSTALL_YES=1`
+accepts the optional tools and `FLOWMUX_INSTALL_TOOLS=0` skips them.
 Releases before 0.17.0 have no Windows installer.
 
 Run its isolated command-flow test with:
