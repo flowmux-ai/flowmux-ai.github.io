@@ -34,6 +34,9 @@ release with a macOS DMG is published, macOS installation stops with a missing
 asset message before modifying the installed app. No source-build fallback
 is used.
 
+The Windows download button links to `Flowmux-Setup-x64.exe` through
+`releases/latest/download/`. Each release publishes it beside the versioned setup.
+
 `install.ps1` is the Windows installer served at
 `https://flowmux.org/install.ps1`. Run `irm https://flowmux.org/install.ps1 | iex`
 in PowerShell. It downloads `flowmux-desktop_VERSION_amd64.exe` from the latest
