@@ -33,18 +33,12 @@ if [ "${FLOWMUX_INSTALL_MOCK:-}" = 1 ]; then
             printf 'curl %s\n' "$url" >> "$TEST_LOG"
             case $url in
                 */releases/latest)
-                    printf '%s' 'https://github.com/flowmux-ai/flowmux/releases/tag/v9.8.7'
+                    printf '%s' "https://github.com/flowmux-ai/flowmux/releases/tag/v${TEST_VERSION:-9.8.7}"
                     ;;
                 https://flowmux.org/update-macos-dmg.sh)
                     printf '%s\n' 'printf "update-macos-dmg %s\n" "$*" >> "$TEST_LOG"' \
                         '[ "${TEST_UPDATE_FAIL:-0}" != 1 ] || exit 1' \
                         'printf "new app" > "$2/Contents/MacOS/flowmux"' > "$output"
-                    ;;
-                https://flowmux.org/install-thorvg-macos.sh)
-                    printf '%s\n' 'echo thorvg-check >> "$TEST_LOG"' '[ "${TEST_THORVG_FAIL:-0}" != 1 ]' > "$output"
-                    ;;
-                https://flowmux.org/check-thorvg.py|https://flowmux.org/install-thorvg.sh|https://flowmux.org/patches/thorvg-1.0.6-object-base-type.patch)
-                    : > "$output"
                     ;;
                 *.sha256)
                     package_path=${output%.sha256}
@@ -75,15 +69,6 @@ if [ "${FLOWMUX_INSTALL_MOCK:-}" = 1 ]; then
             printf 'apt-get' >> "$TEST_LOG"
             printf ' %s' "$@" >> "$TEST_LOG"
             printf '\n' >> "$TEST_LOG"
-            ;;
-        brew)
-            printf 'brew %s\n' "$*" >> "$TEST_LOG"
-            case "$1" in
-                --prefix) echo /opt/homebrew ;;
-                list) [ "${TEST_MISSING_LIBRARY:-}" != "$3" ] ;;
-                install) [ "${TEST_BREW_FAIL:-0}" != 1 ] ;;
-                *) exit 1 ;;
-            esac
             ;;
         codesign)
             printf 'codesign %s\n' "$*" >> "$TEST_LOG"
@@ -116,7 +101,7 @@ temporary_directory=$(mktemp -d)
 trap 'rm -rf "$temporary_directory"' 0
 mkdir "$temporary_directory/bin"
 
-for command in uname dpkg curl apt-get sudo brew codesign hdiutil ditto; do
+for command in uname dpkg curl apt-get sudo codesign hdiutil ditto; do
     ln -s "$root/test-install.sh" "$temporary_directory/bin/$command"
 done
 
@@ -166,17 +151,23 @@ sys.exit(os.waitstatus_to_exitcode(status))
 PYCONFIRM
 
 TEST_ARCHITECTURE=amd64 python3 "$temporary_directory/confirm.py" "$root/install.sh" > "$temporary_directory/output"
-grep -F 'curl https://github.com/flowmux-ai/flowmux/releases/download/v9.8.7/flowmux_9.8.7_amd64.deb' "$TEST_LOG" >/dev/null
+grep -F 'curl https://github.com/flowmux-ai/flowmux/releases/download/v9.8.7/flowmux-desktop_9.8.7_amd64.deb' "$TEST_LOG" >/dev/null
 grep -F 'apt-get update' "$TEST_LOG" >/dev/null
 ! grep -F 'thorvg' "$TEST_LOG"
-grep -F 'apt-get install ' "$TEST_LOG" | grep -F '/flowmux_9.8.7_amd64.deb' >/dev/null
+grep -F 'apt-get install ' "$TEST_LOG" | grep -F '/flowmux-desktop_9.8.7_amd64.deb' >/dev/null
 
 : > "$TEST_LOG"
-if TEST_ARCHITECTURE=arm64 python3 "$temporary_directory/confirm.py" "$root/install.sh" > /dev/null 2> "$temporary_directory/error"; then
+TEST_ARCHITECTURE=arm64 python3 "$temporary_directory/confirm.py" "$root/install.sh" > /dev/null
+grep -F 'flowmux-desktop_9.8.7_arm64.deb' "$TEST_LOG" >/dev/null
+: > "$TEST_LOG"
+if TEST_VERSION=0.16.3 python3 "$temporary_directory/confirm.py" "$root/install.sh" >/dev/null 2>&1; then exit 1; fi
+! grep -F 'apt-get' "$TEST_LOG"
+: > "$TEST_LOG"
+if TEST_ARCHITECTURE=i386 python3 "$temporary_directory/confirm.py" "$root/install.sh" > /dev/null 2> "$temporary_directory/error"; then
     echo 'error: unsupported architecture was accepted' >&2
     exit 1
 fi
-grep -F "unsupported architecture 'arm64'" "$temporary_directory/error" >/dev/null
+grep -F "unsupported architecture 'i386'" "$temporary_directory/error" >/dev/null
 [ ! -s "$TEST_LOG" ]
 
 # Ubuntu must also stop before apt on a checksum mismatch.
@@ -192,10 +183,10 @@ export FLOWMUX_MACOS_APP_DIR="$temporary_directory/My Apps"
 export FLOWMUX_MACOS_BIN_DIR="$temporary_directory/My Bin"
 
 : > "$TEST_LOG"
-TEST_MISSING_LIBRARY=vte3 python3 "$temporary_directory/confirm.py" "$root/install.sh" > "$temporary_directory/output"
+python3 "$temporary_directory/confirm.py" "$root/install.sh" > "$temporary_directory/output"
 grep -F 'flowmux-9.8.7-aarch64-apple-darwin.dmg' "$TEST_LOG" >/dev/null
-grep -F 'brew install vte3' "$TEST_LOG" >/dev/null
-grep -Fx 'thorvg-check' "$TEST_LOG" >/dev/null
+! grep -F 'brew ' "$TEST_LOG"
+! grep -Fx 'thorvg-check' "$TEST_LOG" >/dev/null
 ! grep -F 'apt-get' "$TEST_LOG"
 grep -F 'hdiutil detach ' "$TEST_LOG" >/dev/null
 [ "$(cat "$FLOWMUX_MACOS_APP_DIR/Flowmux.app/Contents/MacOS/flowmux")" = 'new app' ]
@@ -204,7 +195,7 @@ grep -F 'hdiutil detach ' "$TEST_LOG" >/dev/null
 
 # Every failure must preserve an existing installation.
 printf 'previous app' > "$FLOWMUX_MACOS_APP_DIR/Flowmux.app/Contents/MacOS/flowmux"
-for setting in TEST_THORVG_FAIL=1 TEST_BAD_CHECKSUM=1 TEST_MISSING_ASSET=1 TEST_BAD_SIGNATURE=1 TEST_UPDATE_FAIL=1 TEST_ARCHITECTURE=x86_64; do
+for setting in TEST_BAD_CHECKSUM=1 TEST_MISSING_ASSET=1 TEST_BAD_SIGNATURE=1 TEST_UPDATE_FAIL=1 TEST_ARCHITECTURE=x86_64; do
     : > "$TEST_LOG"
     if env "$setting" python3 "$temporary_directory/confirm.py" "$root/install.sh" > /dev/null 2> "$temporary_directory/error"; then
         echo "error: failure accepted: $setting" >&2
@@ -246,8 +237,7 @@ installer = sys.argv[1]
 log = Path(os.environ["TEST_LOG"])
 app = Path(os.environ["FLOWMUX_MACOS_APP_DIR"]) / "Flowmux.app/Contents/MacOS/flowmux"
 for system in ["Linux", "Darwin"]:
-    os.environ.update(TEST_OS=system, TEST_ARCHITECTURE="amd64" if system == "Linux" else "arm64",
-                      TEST_MISSING_LIBRARY="vte3")
+    os.environ.update(TEST_OS=system, TEST_ARCHITECTURE="amd64" if system == "Linux" else "arm64")
     for answer in [b"n\n", b"\n", b"y\n"]:
         log.write_text("")
         app.write_text("previous app")
@@ -281,7 +271,7 @@ for system in ["Linux", "Darwin"]:
             _, status = os.waitpid(pid, 0)
         assert answered, output
         calls = log.read_text()
-        install_command = "apt-get install" if system == "Linux" else "brew install vte3"
+        install_command = "apt-get install" if system == "Linux" else "update-macos-dmg"
         if answer != b"n\n":
             assert os.waitstatus_to_exitcode(status) == 0, output
             assert install_command in calls, calls
@@ -297,10 +287,10 @@ for system in ["Linux", "Darwin"]:
 
 log.write_text("")
 app.write_text("previous app")
-result = subprocess.run([sys.executable, str(Path(os.environ["TEST_LOG"]).parent / "confirm.py"), installer], env=dict(os.environ, TEST_BREW_FAIL="1"),
+result = subprocess.run([sys.executable, str(Path(os.environ["TEST_LOG"]).parent / "confirm.py"), installer], env=dict(os.environ, TEST_UPDATE_FAIL="1"),
                         capture_output=True, timeout=15)
 assert result.returncode != 0
 assert app.read_text() == "previous app"
 assert "hdiutil detach" in log.read_text()
-print("Piped installer consent, refusal, unattended, and dependency failure tests passed")
+print("Piped installer consent, refusal, unattended, and upgrade failure tests passed")
 PYTEST

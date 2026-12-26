@@ -16,29 +16,36 @@ Open `http://localhost:4173`.
 `https://flowmux.org/install.sh`. It resolves the latest flowmux GitHub
 Release and verifies the selected asset's SHA-256 before installation:
 
-- Ubuntu 24.04+ / amd64: installs `flowmux_VERSION_amd64.deb` with `apt`.
-- macOS / Apple Silicon: mounts `flowmux-VERSION-aarch64-apple-darwin.dmg`
-  read-only, verifies the app signature, installs missing `gtk4`, `libadwaita`,
-  and `vte3` Homebrew libraries, and copies the app to `~/Applications`.
-  Homebrew must already be installed at `/opt/homebrew`. CLI symlinks are
-  created in `~/.local/bin`; add that directory to PATH if needed.
+- Ubuntu 22.04+ on amd64 and arm64 uses the matching `flowmux-desktop_VERSION_ARCH.deb`.
+- macOS on Apple Silicon verifies the DMG and application, requests confirmation and installs the self-contained app under `~/Applications`. Add `~/.local/bin` to PATH for CLI links. Override the directories with `FLOWMUX_MACOS_APP_DIR` and `FLOWMUX_MACOS_BIN_DIR`.
+- Windows uses `install.ps1`, described below.
 
-On macOS, `FLOWMUX_MACOS_APP_DIR` and `FLOWMUX_MACOS_BIN_DIR` override the
-installation directories. Quit the destination app before updating; the
-installer never terminates a running session. The app remains an ad-hoc-signed
-preview without Developer ID signing or notarization; Gatekeeper may block it.
-It is not a standalone app, and its in-app updater still builds from source.
+Merge this change after flowmux-ai/flowmux#32 has shipped as a stable 0.17.0 or newer release. Pages checks the live asset names and digests before deploying. Keep prior GTK data until the supported workspaces, settings and recent output have been checked. Signing availability and upgrade instructions are in the [desktop guide](https://github.com/flowmux-ai/flowmux/blob/main/docs/setup.md).
 
-The latest release must contain the platform asset and checksum. Until a
-release with a macOS DMG is published, macOS installation stops with a missing
-asset message before modifying the installed app. No source-build fallback
-is used.
+The Windows download button links to `Flowmux-Setup-x64.exe` through
+`releases/latest/download/`. Each release publishes it beside the versioned setup.
+
+`install.ps1` is the Windows installer served at
+`https://flowmux.org/install.ps1`. Run `irm https://flowmux.org/install.ps1 | iex`
+in PowerShell. It downloads `flowmux-desktop_VERSION_amd64.exe` from the latest
+release, checks its SHA-256 and Authenticode status and runs the per-user setup
+silently, or installs the portable ZIP when a release has no setup EXE. It then
+offers Git and GitHub CLI through winget and the agent setup from the matching
+flowmux release tag. A running Flowmux, including a host kept by **Keep running**, stops the
+setup with exit code 7 before any file changes. `FLOWMUX_INSTALL_VERSION` selects
+a release and `FLOWMUX_INSTALL_DIR` sets the folder for a first installation,
+`FLOWMUX_INSTALL_PACKAGE=zip` forces the portable copy and refuses a folder that holds other files, `FLOWMUX_INSTALL_YES=1`
+accepts the optional tools and `FLOWMUX_INSTALL_TOOLS=0` skips them.
+Releases before 0.17.0 have no Windows installer.
 
 Run its isolated command-flow test with:
 
 ```sh
 ./test-install.sh
 ```
+
+`test-install.ps1` checks the Windows installer with a small fake ZIP. It needs
+Windows and runs in the pull request checks.
 
 The installer sends no flowmux telemetry. GitHub maintains an aggregate count
 for each downloaded release asset; it is a download count, not a unique-user

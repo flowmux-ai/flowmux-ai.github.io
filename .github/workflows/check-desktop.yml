@@ -1,0 +1,39 @@
+name: Desktop website
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: sh test-install.sh
+      - run: python3 test-install-count.py
+      - run: python3 test-desktop.py
+      - run: node --check site.js
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Windows PowerShell 5.1
+        shell: powershell
+        run: ./test-install.ps1
+      - name: PowerShell 7
+        shell: pwsh
+        run: ./test-install.ps1
+      - name: Install and remove the latest release
+        shell: powershell
+        env:
+          FLOWMUX_INSTALL_TOOLS: '0'
+        run: |
+          Get-Content -Raw install.ps1 | Invoke-Expression
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\Flowmux'
+          & "$app\resources\app\bin\cli\flowmux.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw 'The installed CLI does not start' }
+          Start-Process "$app\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
+          if (Test-Path "$app\Flowmux.exe") { throw 'Uninstall failed' }
