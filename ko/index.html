@@ -29,8 +29,8 @@
     >
     <meta property="og:url" content="https://flowmux.org/ko/">
     <meta property="og:image" content="https://flowmux.org/assets/desktop/browser.png">
-    <meta property="og:image:width" content="1280">
-    <meta property="og:image:height" content="820">
+    <meta property="og:image:width" content="2560">
+    <meta property="og:image:height" content="1640">
     <meta property="og:image:alt" content="AI 코딩 에이전트와 인앱 브라우저가 열린 flowmux 터미널 워크스페이스">
     <meta name="twitter:card" content="summary_large_image">
 
@@ -54,6 +54,7 @@
         <nav class="nav" aria-label="주 메뉴">
           <a href="#features">기능</a>
           <a href="#tools">워크스페이스 도구</a>
+          <a href="#install">설치</a>
           <a href="#faq">FAQ</a>
           <a href="https://github.com/flowmux-ai/flowmux">GitHub</a>
         </nav>
@@ -77,13 +78,20 @@
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="https://github.com/flowmux-ai/flowmux/releases/latest">최신 버전 다운로드</a>
+            <a class="btn btn-primary" href="https://github.com/flowmux-ai/flowmux/releases/latest/download/Flowmux-Setup-x64.exe">Windows용 다운로드</a>
             <a class="btn btn-ghost" href="https://github.com/flowmux-ai/flowmux">GitHub에서 보기</a>
           </div>
           <div class="install-command">
+            <span>macOS · Ubuntu</span>
             <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
             <button type="button" data-copied="복사됨" data-failed="복사 실패" aria-label="설치 명령어 복사">복사</button>
           </div>
-          <p class="install-note">Ubuntu 22.04+ (amd64 / arm64) · macOS Apple Silicon<br><a href="https://github.com/flowmux-ai/flowmux/releases/latest">Windows x64 설치 파일</a> · <a href="https://github.com/flowmux-ai/flowmux/blob/main/docs/setup.md">설치 및 GTK 이전 가이드</a></p>
+          <div class="install-command powershell">
+            <span>Windows</span>
+            <code translate="no">irm https://flowmux.org/install.ps1 | iex</code>
+            <button type="button" data-copied="복사됨" data-failed="복사 실패" aria-label="Windows PowerShell 설치 명령어 복사">복사</button>
+          </div>
+          <p class="install-note">Windows x64 · macOS Apple Silicon · Ubuntu 22.04+ (amd64 / arm64)<br><a href="#install">다른 설치 방법</a> · <a href="https://github.com/flowmux-ai/flowmux/blob/main/docs/setup.md#upgrade-from-gtk">GTK에서 업그레이드</a></p>
         </div>
 
         <div class="hero-stage">
@@ -119,6 +127,7 @@
               <div class="stage-screen">
                 <div class="layer is-active"><img width="1280" height="820" data-src="../assets/desktop/notifications.png" alt="에이전트 알림" decoding="async"></div>
                 <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/browser.png" alt="인앱 브라우저" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/chat.png" alt="채팅: Codex 채팅에서 코드 변경을 보고 명령 실행을 승인" decoding="async"></div>
                 <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/split.png" alt="패널과 탭" decoding="async"></div>
                 <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/overview.png" alt="개요 모드" decoding="async"></div>
                 <div class="layer"><img width="1280" height="820" data-src="../assets/desktop/files.png" alt="파일과 워크트리" decoding="async"></div>
@@ -137,6 +146,7 @@
             <div class="stage-progress" aria-label="기능으로 이동">
               <button type="button" aria-label="에이전트 알림"></button>
               <button type="button" aria-label="인앱 브라우저"></button>
+              <button type="button" aria-label="채팅"></button>
               <button type="button" aria-label="패널과 탭"></button>
               <button type="button" aria-label="개요 모드"></button>
               <button type="button" aria-label="파일과 워크트리"></button>
@@ -163,6 +173,13 @@
               <p>에이전트가 flowmux CLI로 페이지를 열고, 읽고, 입력란을 채우고, 클릭합니다. 모든 과정은 터미널 바로 옆에서 지켜볼 수 있습니다.</p>
               <code>flowmux browser snapshot</code>
             </li>
+            <li class="step" id="chat" style="--c: var(--coral)">
+              <span class="step-tag">에이전트 채팅</span>
+              <h3>채팅</h3>
+              <p>터미널 옆 채팅 탭에서 에이전트와 대화하세요. 답변, 명령, 파일 변경을 진행되는 대로 보고, 권한이 필요한 단계는 직접 승인합니다.</p>
+              <p>@로 파일을 언급하고, 이미지를 붙여 넣고, 다음 메시지를 예약하고, 저장된 세션으로 돌아갈 수 있습니다.</p>
+              <code>Add chat · Ctrl+Shift+J</code>
+            </li>
             <li class="step" style="--c: var(--green)">
               <span class="step-tag">워크스페이스 레이아웃</span>
               <h3>패널과 탭</h3>
@@ -184,7 +201,7 @@
             <li class="step" id="code-review" style="--c: var(--amber)">
               <span class="step-tag">코드 리뷰</span>
               <h3>코드 리뷰</h3>
-              <p>스테이징된 파일, 스테이징되지 않은 파일, 새 파일을 터미널 패널에서 리뷰하세요. 코드나 파일 전체에 코멘트를 달고, 코드 맥락과 함께 실행 중인 에이전트에게 피드백을 보냅니다.</p>
+              <p>스테이징된 파일, 스테이징되지 않은 파일, 새 파일을 터미널 패널에서 리뷰하세요. 코드나 파일 전체에 코멘트를 달고, 코드 맥락과 함께 에이전트나 채팅에 피드백을 보냅니다.</p>
               <code>Ctrl+Alt+E · comment → send</code>
             </li>
             <li class="step" id="terminal-search" style="--c: var(--amber)">
@@ -203,7 +220,7 @@
               <span class="step-tag">에이전트 협업</span>
               <h3>팀 워크스페이스</h3>
               <p>리드 에이전트 하나에게 작업을 맡기세요. 리드는 보이는 분할 패널에서 Claude Code와 Codex 작업자에게 일을 나눠 주고, 결과를 모으고, 수정을 요청합니다. 모든 대화를 따라가며 같은 팀과 계속 일할 수 있습니다.</p>
-              <p>Options → Skills에서 Flowmux Team을 설치하고, 팀 워크스페이스를 만든 뒤 그곳에서 리드 에이전트를 시작하세요.</p>
+              <p>Options → Skills에서 Flowmux Team을 설치하고, 팀 워크스페이스를 만든 뒤 그곳에서 리드 에이전트를 시작하세요. 작업자는 macOS와 Linux에서 실행됩니다.</p>
               <code>New Team Workspace</code>
             </li>
             <li class="step" id="agent-office" style="--c: var(--coral)">
@@ -218,7 +235,7 @@
               <h3>Session Flow</h3>
               <p>대화를 잃지 않고 여러 해결책을 시도해 보세요. 터미널 메뉴에서 Claude Code나 Codex 세션을 포크하면, 같은 기록을 가진 분기가 오른쪽 분할 패널에 열립니다. 포크한 세션을 다시 포크할 수도 있습니다.</p>
               <p>Session Flow는 워크스페이스의 포크 트리를 그려 줍니다. 각 분기가 어디서 나왔는지 보고, 노드를 클릭해 해당 패널로 이동하거나, 닫힌 분기를 새 분할 패널에서 이어서 실행할 수 있습니다.</p>
-              <code>우클릭 → Fork session</code>
+              <code>우클릭(Windows는 Ctrl+우클릭) → Fork session</code>
             </li>
             <li class="step">
               <span class="step-tag">파일 미리보기</span>
@@ -237,10 +254,37 @@
         <section class="tools" aria-label="워크스페이스 도구">
           <article><h3>단축키</h3><p>Options에서 단축키를 바꾸면 재시작 없이 바로 적용됩니다.</p></article>
           <article><h3>세션 복원</h3><p>레이아웃, 터미널 스크롤백, 탭, 브라우저 세션을 복원합니다.</p></article>
-          <article><h3>Agent Bar</h3><p>활성 에이전트를 보여 주고 패널 포커스와 중지 버튼을 제공합니다.</p></article>
-          <article><h3>AI 사용량</h3><p>Agent Bar에서 계정 사용량 한도를 보여 줍니다.</p></article>
+          <article><h3>에이전트 목록</h3><p>활성 에이전트를 보여 줍니다. 눌러서 해당 패널을 열거나 바로 중지할 수 있습니다.</p></article>
+          <article><h3>AI 사용량</h3><p>사이드 패널과 터미널 아래에 Claude와 Codex 사용량 한도를 보여 줍니다.</p></article>
           <article><h3>브라우저 상태</h3><p>브라우저 기록, 권한, 다운로드를 저장합니다.</p></article>
           <article><h3>빠른 열기</h3><p>워크스페이스, 패널, 탭, 명령, 파일을 엽니다.</p></article>
+        </section>
+
+        <header class="section-head" id="install">
+          <h2>설치</h2>
+          <p>모든 패키지에 SHA-256 체크섬이 있습니다. 설치 명령은 먼저 체크섬을 확인합니다.</p>
+        </header>
+
+        <section class="tools install" aria-label="설치">
+          <article>
+            <h3>Windows x64</h3>
+            <p>관리자 권한이 필요 없습니다. PowerShell에서 실행하세요.</p>
+            <code translate="no">irm https://flowmux.org/install.ps1 | iex</code>
+            <p><a href="https://github.com/flowmux-ai/flowmux/releases/latest/download/Flowmux-Setup-x64.exe">Flowmux-Setup-x64.exe</a>를 받아 실행해도 됩니다. 포터블로 쓰려면 <a href="https://github.com/flowmux-ai/flowmux/releases/latest">릴리스</a>의 ZIP을 모두 풀고 Flowmux.exe를 여세요.</p>
+            <p>게시자 서명이 없는 빌드는 SmartScreen 경고가 뜰 수 있습니다. <a href="https://github.com/flowmux-ai/flowmux/blob/main/docs/setup.md#windows">Windows 안내</a></p>
+          </article>
+          <article>
+            <h3>Apple Silicon Mac</h3>
+            <p>터미널에서 실행하세요.</p>
+            <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
+            <p><a href="https://github.com/flowmux-ai/flowmux/releases/latest">릴리스</a>의 DMG를 열고 Flowmux를 Applications로 끌어 놓아도 됩니다. <a href="https://github.com/flowmux-ai/flowmux/blob/main/packaging/macos/README.md">macOS 안내</a></p>
+          </article>
+          <article>
+            <h3>Ubuntu 22.04 이상</h3>
+            <p>amd64와 arm64를 지원합니다. 터미널에서 실행하세요.</p>
+            <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
+            <p><a href="https://github.com/flowmux-ai/flowmux/releases/latest">릴리스</a>에서 맞는 .deb를 받아 apt로 설치해도 됩니다. <a href="https://github.com/flowmux-ai/flowmux/blob/main/docs/setup.md">설치 안내</a></p>
+          </article>
         </section>
 
         <header class="section-head center" id="faq">
@@ -250,7 +294,7 @@
         <section class="faq" aria-label="자주 묻는 질문">
           <details open>
             <summary>어떤 AI 코딩 에이전트와 함께 쓸 수 있나요?</summary>
-            <p>Claude Code와 Codex입니다. flowmux는 각 에이전트가 작업 중인지, 입력을 기다리는지, 끝났는지 추적하고, 여러 에이전트를 패널과 탭에서 나란히 실행할 수 있습니다.</p>
+            <p>Claude Code, Codex, OpenCode, Gemini CLI, Antigravity CLI입니다. flowmux는 각 에이전트가 작업 중인지, 입력을 기다리는지, 끝났는지 추적하고, 여러 에이전트를 패널과 탭에서 나란히 실행할 수 있습니다.</p>
           </details>
           <details>
             <summary>어떤 플랫폼을 지원하나요?</summary>
@@ -258,7 +302,11 @@
           </details>
           <details>
             <summary>어떻게 설치하나요?</summary>
-            <p>Windows에서는 릴리스 페이지의 설치 EXE를 실행하거나 ZIP 전체를 새 폴더에 풀어 주세요. Ubuntu와 macOS에서는 다음 명령으로 SHA-256을 검증한 후 설치합니다. <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code></p>
+            <p>Windows에서는 PowerShell에서 <code translate="no">irm https://flowmux.org/install.ps1 | iex</code>를 실행하거나 설치 EXE를 받으세요. macOS와 Ubuntu에서는 <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>를 실행하세요. <a href="#install">모든 설치 방법 보기</a></p>
+          </details>
+          <details>
+            <summary>Windows에서 PC를 보호했다는 경고가 뜨면 어떻게 하나요?</summary>
+            <p>게시자 서명이 없는 빌드에 뜨는 SmartScreen 경고입니다. Flowmux는 GitHub 릴리스에서만 받고, 파일을 .sha256 파일과 비교한 뒤 추가 정보 → 실행을 선택하세요.</p>
           </details>
           <details>
             <summary>에이전트는 브라우저를 어떻게 조작하나요?</summary>
@@ -276,11 +324,18 @@
         <p>flowmux를 설치하고 첫 에이전트 워크스페이스를 시작하세요.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://github.com/flowmux-ai/flowmux/releases/latest">최신 버전 다운로드</a>
+          <a class="btn btn-primary" href="https://github.com/flowmux-ai/flowmux/releases/latest/download/Flowmux-Setup-x64.exe">Windows용 다운로드</a>
           <a class="btn btn-ghost" href="https://github.com/flowmux-ai/flowmux">GitHub에서 보기</a>
         </div>
         <div class="install-command">
+          <span>macOS · Ubuntu</span>
           <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
           <button type="button" data-copied="복사됨" data-failed="복사 실패" aria-label="설치 명령어 복사">복사</button>
+        </div>
+        <div class="install-command powershell">
+          <span>Windows</span>
+          <code translate="no">irm https://flowmux.org/install.ps1 | iex</code>
+          <button type="button" data-copied="복사됨" data-failed="복사 실패" aria-label="Windows PowerShell 설치 명령어 복사">복사</button>
         </div>
       </section>
     </main>

@@ -29,8 +29,8 @@
     >
     <meta property="og:url" content="https://flowmux.org/">
     <meta property="og:image" content="https://flowmux.org/assets/desktop/browser.png">
-    <meta property="og:image:width" content="1280">
-    <meta property="og:image:height" content="820">
+    <meta property="og:image:width" content="2560">
+    <meta property="og:image:height" content="1640">
     <meta property="og:image:alt" content="flowmux terminal workspace with AI coding agents and an in-app browser">
     <meta name="twitter:card" content="summary_large_image">
 
@@ -86,6 +86,7 @@
         <nav class="nav" aria-label="Primary navigation">
           <a href="#features">Features</a>
           <a href="#tools">Workspace tools</a>
+          <a href="#install">Install</a>
           <a href="#faq">FAQ</a>
           <a href="https://github.com/flowmux-ai/flowmux">GitHub</a>
         </nav>
@@ -109,13 +110,20 @@
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="https://github.com/flowmux-ai/flowmux/releases/latest">Download latest release</a>
+            <a class="btn btn-primary" href="https://github.com/flowmux-ai/flowmux/releases/latest/download/Flowmux-Setup-x64.exe">Download for Windows</a>
             <a class="btn btn-ghost" href="https://github.com/flowmux-ai/flowmux">View on GitHub</a>
           </div>
           <div class="install-command">
+            <span>macOS · Ubuntu</span>
             <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
             <button type="button" data-copied="Copied" data-failed="Copy failed" aria-label="Copy install command">Copy</button>
           </div>
-          <p class="install-note">Ubuntu 22.04+ (amd64 / arm64) · macOS Apple Silicon<br><a href="https://github.com/flowmux-ai/flowmux/releases/latest">Windows x64 setup</a> · <a href="https://github.com/flowmux-ai/flowmux/blob/main/docs/setup.md">Install and migrate from GTK</a></p>
+          <div class="install-command powershell">
+            <span>Windows</span>
+            <code translate="no">irm https://flowmux.org/install.ps1 | iex</code>
+            <button type="button" data-copied="Copied" data-failed="Copy failed" aria-label="Copy Windows PowerShell install command">Copy</button>
+          </div>
+          <p class="install-note">Windows x64 · macOS Apple Silicon · Ubuntu 22.04+ (amd64 / arm64)<br><a href="#install">Other ways to install</a> · <a href="https://github.com/flowmux-ai/flowmux/blob/main/docs/setup.md#upgrade-from-gtk">Upgrade from GTK</a></p>
         </div>
 
         <div class="hero-stage">
@@ -151,6 +159,7 @@
               <div class="stage-screen">
                 <div class="layer is-active"><img width="1280" height="820" data-src="assets/desktop/notifications.png" alt="Agent notifications" decoding="async"></div>
                 <div class="layer"><img width="1280" height="820" data-src="assets/desktop/browser.png" alt="In-app browser" decoding="async"></div>
+                <div class="layer"><img width="1280" height="820" data-src="assets/desktop/chat.png" alt="Chat: a Codex chat shows a code change and asks to run a command" decoding="async"></div>
                 <div class="layer"><img width="1280" height="820" data-src="assets/desktop/split.png" alt="Panes and tabs" decoding="async"></div>
                 <div class="layer"><img width="1280" height="820" data-src="assets/desktop/overview.png" alt="Overview mode" decoding="async"></div>
                 <div class="layer"><img width="1280" height="820" data-src="assets/desktop/files.png" alt="Files and worktrees" decoding="async"></div>
@@ -169,6 +178,7 @@
             <div class="stage-progress" aria-label="Jump to feature">
               <button type="button" aria-label="Agent notifications"></button>
               <button type="button" aria-label="In-app browser"></button>
+              <button type="button" aria-label="Chat"></button>
               <button type="button" aria-label="Panes and tabs"></button>
               <button type="button" aria-label="Overview mode"></button>
               <button type="button" aria-label="Files and worktrees"></button>
@@ -195,6 +205,13 @@
               <p>Agents open a page, read it, fill in fields, and click through it with the flowmux CLI, right next to the terminal where you can watch.</p>
               <code>flowmux browser snapshot</code>
             </li>
+            <li class="step" id="chat" style="--c: var(--coral)">
+              <span class="step-tag">Agent chat</span>
+              <h3>Chat</h3>
+              <p>Talk to an agent in a chat tab beside your terminals. See replies, commands, and file changes as they happen, and approve the steps that need your permission.</p>
+              <p>Mention files with @, paste images, queue the next message, and return to saved sessions.</p>
+              <code>Add chat · Ctrl+Shift+J</code>
+            </li>
             <li class="step" style="--c: var(--green)">
               <span class="step-tag">Workspace layout</span>
               <h3>Panes and tabs</h3>
@@ -216,7 +233,7 @@
             <li class="step" id="code-review" style="--c: var(--amber)">
               <span class="step-tag">Code review</span>
               <h3>Code Review</h3>
-              <p>Review staged, unstaged, and new files in your terminal pane. Add comments to code or whole files, then send feedback with code context to a running agent.</p>
+              <p>Review staged, unstaged, and new files in your terminal pane. Add comments to code or whole files, then send feedback with code context to an agent or a chat.</p>
               <code>Ctrl+Alt+E · comment → send</code>
             </li>
             <li class="step" id="terminal-search" style="--c: var(--amber)">
@@ -235,7 +252,7 @@
               <span class="step-tag">Agent collaboration</span>
               <h3>Team workspace</h3>
               <p>Give one lead agent a task. It delegates to Claude Code and Codex workers in visible split panes, collects their results, and asks for corrections. Follow every conversation and keep working with the same team.</p>
-              <p>Install Flowmux Team from Options → Skills, create a Team workspace, and start your lead agent there.</p>
+              <p>Install Flowmux Team from Options → Skills, create a Team workspace, and start your lead agent there. Workers run on macOS and Linux.</p>
               <code>New Team Workspace</code>
             </li>
             <li class="step" id="agent-office" style="--c: var(--coral)">
@@ -250,7 +267,7 @@
               <h3>Session Flow</h3>
               <p>Try more than one fix without losing the conversation. Fork a Claude Code or Codex session from the terminal menu, and the branch opens in a split on the right with the same history. Fork a fork to branch again.</p>
               <p>Session Flow draws the fork tree for the workspace. See where each branch came from, click a node to jump to its pane, or resume a closed branch in a new split.</p>
-              <code>Right-click → Fork session</code>
+              <code>Right-click (Ctrl+right-click on Windows) → Fork session</code>
             </li>
             <li class="step">
               <span class="step-tag">File previews</span>
@@ -269,10 +286,37 @@
         <section class="tools" aria-label="Workspace tools">
           <article><h3>Keybindings</h3><p>Rebind shortcuts in Options and apply changes without a restart.</p></article>
           <article><h3>Session restore</h3><p>Restores layouts, terminal scrollback, tabs, and browser sessions.</p></article>
-          <article><h3>Agent Bar</h3><p>Shows active agents and provides pane focus and stop controls.</p></article>
-          <article><h3>AI usage</h3><p>Shows account usage limits from the Agent Bar.</p></article>
+          <article><h3>Agents panel</h3><p>Lists active agents. Click one to open its pane, or stop it from there.</p></article>
+          <article><h3>AI usage</h3><p>Shows Claude and Codex usage limits in the side panel and below your terminals.</p></article>
           <article><h3>Browser state</h3><p>Stores browser history, permissions, and downloads.</p></article>
           <article><h3>Quick open</h3><p>Opens workspaces, panes, tabs, commands, and files.</p></article>
+        </section>
+
+        <header class="section-head" id="install">
+          <h2>Install</h2>
+          <p>Every package has a SHA-256 checksum. The commands check it before installing.</p>
+        </header>
+
+        <section class="tools install" aria-label="Install">
+          <article>
+            <h3>Windows x64</h3>
+            <p>No administrator rights needed. Run this in PowerShell:</p>
+            <code translate="no">irm https://flowmux.org/install.ps1 | iex</code>
+            <p>Or run <a href="https://github.com/flowmux-ai/flowmux/releases/latest/download/Flowmux-Setup-x64.exe">Flowmux-Setup-x64.exe</a>. For a portable copy, extract the whole ZIP from <a href="https://github.com/flowmux-ai/flowmux/releases/latest">Releases</a> and open Flowmux.exe.</p>
+            <p>A build without a publisher signature can show a SmartScreen warning. <a href="https://github.com/flowmux-ai/flowmux/blob/main/docs/setup.md#windows">Windows guide</a></p>
+          </article>
+          <article>
+            <h3>macOS on Apple Silicon</h3>
+            <p>Run this in a terminal:</p>
+            <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
+            <p>Or open the DMG from <a href="https://github.com/flowmux-ai/flowmux/releases/latest">Releases</a> and drag Flowmux into Applications. <a href="https://github.com/flowmux-ai/flowmux/blob/main/packaging/macos/README.md">macOS guide</a></p>
+          </article>
+          <article>
+            <h3>Ubuntu 22.04 or newer</h3>
+            <p>For amd64 and arm64. Run this in a terminal:</p>
+            <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
+            <p>Or download the matching .deb from <a href="https://github.com/flowmux-ai/flowmux/releases/latest">Releases</a> and install it with apt. <a href="https://github.com/flowmux-ai/flowmux/blob/main/docs/setup.md">Setup guide</a></p>
+          </article>
         </section>
 
         <header class="section-head center" id="faq">
@@ -282,7 +326,7 @@
         <section class="faq" aria-label="Frequently asked questions">
           <details open>
             <summary>Which AI coding agents does flowmux work with?</summary>
-            <p>Claude Code and Codex. flowmux tracks whether each agent is working, waiting for you, or done, and can run several of them side by side in panes and tabs.</p>
+            <p>Claude Code, Codex, OpenCode, Gemini CLI and Antigravity CLI. flowmux tracks whether each agent is working, waiting for you, or done, and can run several of them side by side in panes and tabs.</p>
           </details>
           <details>
             <summary>Which platforms are supported?</summary>
@@ -290,7 +334,11 @@
           </details>
           <details>
             <summary>How do I install it?</summary>
-            <p>On Windows, run the setup EXE from Releases or extract the entire ZIP into a new folder. On Ubuntu and macOS the following command verifies SHA-256 before installing. <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code></p>
+            <p>On Windows, run <code translate="no">irm https://flowmux.org/install.ps1 | iex</code> in PowerShell, or download the setup EXE. On macOS and Ubuntu, run <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>. <a href="#install">See every option</a></p>
+          </details>
+          <details>
+            <summary>Windows says it protected my PC. What should I do?</summary>
+            <p>SmartScreen shows this for a build without a publisher signature. Download Flowmux only from its GitHub Releases, compare the file with its .sha256 file, then choose More info → Run anyway.</p>
           </details>
           <details>
             <summary>How do agents control the browser?</summary>
@@ -308,11 +356,18 @@
         <p>Install flowmux and start your first agent workspace.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://github.com/flowmux-ai/flowmux/releases/latest">Download latest release</a>
+          <a class="btn btn-primary" href="https://github.com/flowmux-ai/flowmux/releases/latest/download/Flowmux-Setup-x64.exe">Download for Windows</a>
           <a class="btn btn-ghost" href="https://github.com/flowmux-ai/flowmux">View on GitHub</a>
         </div>
         <div class="install-command">
+          <span>macOS · Ubuntu</span>
           <code translate="no">curl -fsSL https://flowmux.org/install.sh | sh</code>
           <button type="button" data-copied="Copied" data-failed="Copy failed" aria-label="Copy install command">Copy</button>
+        </div>
+        <div class="install-command powershell">
+          <span>Windows</span>
+          <code translate="no">irm https://flowmux.org/install.ps1 | iex</code>
+          <button type="button" data-copied="Copied" data-failed="Copy failed" aria-label="Copy Windows PowerShell install command">Copy</button>
         </div>
       </section>
     </main>

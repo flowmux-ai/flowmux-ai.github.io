@@ -19,13 +19,18 @@ def check_release(release):
                 else f'flowmux-desktop_{version}_{suffix}')
         if name not in assets or name + '.sha256' not in assets:
             raise ValueError('Missing package or checksum: ' + name)
+    # The Windows download button uses this fixed name.
+    if 'Flowmux-Setup-x64.exe' not in assets:
+        raise ValueError('Missing Flowmux-Setup-x64.exe')
 
 
 if __name__ == '__main__':
     for file in (Path('index.html'), Path('ko/index.html')):
         page = file.read_text()
         assert 'GTK4' not in page and 'Windows x64' in page and '22.04' in page
-        assert page.count('class="layer') == page.count('<li class="step') == 12
+        assert page.count('irm https://flowmux.org/install.ps1 | iex') == 4
+        assert page.count('releases/latest/download/Flowmux-Setup-x64.exe') == 3
+        assert page.count('class="layer') == page.count('<li class="step') == 13
         for src in re.findall(r'(?:poster|src)="([^"]+)"', page):
             if not src.startswith('https://'):
                 assert (file.parent / src).is_file(), src
@@ -36,10 +41,12 @@ if __name__ == '__main__':
         files.extend('flowmux-desktop_0.17.0_' + x for x in
                      ('amd64.exe', 'amd64.zip', 'arm64.deb', 'amd64.deb'))
         release = dict(tag_name='v0.17.0', assets=[
-            dict(name=name + suffix, size=10) for name in files for suffix in ('', '.sha256')])
+            dict(name=name + suffix, size=10) for name in files for suffix in ('', '.sha256')
+        ] + [dict(name='Flowmux-Setup-x64.exe', size=10)])
         check_release(release)
         for bad in [dict(release, tag_name='v0.16.3'), dict(release, prerelease=True),
-                    dict(release, assets=release['assets'][:-1])]:
+                    dict(release, assets=release['assets'][:-1]),
+                    dict(release, assets=release['assets'][:-2] + release['assets'][-1:])]:
             try:
                 check_release(bad)
             except ValueError:

@@ -154,6 +154,9 @@ code { font-family: var(--mono); }
 }
 .install-command code { overflow-x: auto; white-space: nowrap; color: var(--mist); }
 .install-command code::before { content: "$ "; color: var(--coral); }
+.install-command.powershell code::before { content: "PS> "; }
+.install-command span { flex: none; font: 600 12px var(--sans); color: rgb(233 237 245 / 0.6); }
+.install-command + .install-command { margin-top: 12px; }
 .install-command button {
   flex: none; min-height: 34px; padding: 0 14px; border: 0; border-radius: 10px;
   background: rgb(255 255 255 / 0.1); color: #fff; font: 600 13px var(--sans); cursor: pointer;
@@ -304,6 +307,9 @@ code { font-family: var(--mono); }
 .tools article:not(:nth-child(3n + 1)) { padding-left: 28px; border-left: 1px solid var(--line-light); }
 .tools h3 { font-size: 20px; letter-spacing: -0.02em; }
 .tools p { margin: 8px 0 0; color: var(--ink-2); }
+.install code { display: block; margin-top: 14px; padding: 10px 12px; border-radius: 8px; overflow-wrap: anywhere; background: var(--pane); color: var(--mist); font-size: 12.5px; }
+.install p + p, .install code + p { margin-top: 14px; }
+.install article { min-width: 0; }
 
 /* ---------- faq ---------- */
 .faq { width: min(820px, calc(100% - 40px)); margin: 0 auto; padding-bottom: 140px; }
@@ -390,6 +396,8 @@ footer a:not(.brand):hover { color: #fff; }
   .tools { grid-template-columns: 1fr 1fr; }
   .tools article, .tools article:not(:nth-child(3n + 1)) { padding: 28px 20px 28px 0; border-left: 0; }
   .tools article:nth-child(2n) { padding-left: 20px; border-left: 1px solid var(--line-light); }
+  .install { grid-template-columns: 1fr; }
+  .install article:nth-child(n) { padding: 28px 0; border-left: 0; }
 }
 @media (max-width: 640px) {
   .site-header .btn { display: none; }
@@ -407,4 +415,4 @@ footer a:not(.brand):hover { color: #fff; }
   .site-header::after { display: none; }
 }
 
-.install-note a { color: #a2d5ff; text-decoration: underline; text-underline-offset: 3px; }
+.install-note a, .install a, .faq a { color: #a2d5ff; text-decoration: underline; text-underline-offset: 3px; }
