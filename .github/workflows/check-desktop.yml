@@ -26,3 +26,14 @@ jobs:
       - name: PowerShell 7
         shell: pwsh
         run: ./test-install.ps1
+      - name: Install and remove the latest release
+        shell: powershell
+        env:
+          FLOWMUX_INSTALL_TOOLS: '0'
+        run: |
+          Get-Content -Raw install.ps1 | Invoke-Expression
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\Flowmux'
+          & "$app\resources\app\bin\cli\flowmux.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw 'The installed CLI does not start' }
+          Start-Process "$app\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
+          if (Test-Path "$app\Flowmux.exe") { throw 'Uninstall failed' }
