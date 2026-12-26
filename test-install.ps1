@@ -21,7 +21,8 @@ if (Test-Path $link) { throw 'Flowmux already has a Start menu shortcut here. Ru
 try {
     $env:FLOWMUX_INSTALL_FILE = $zip
     $env:FLOWMUX_INSTALL_TOOLS = '0'
-    $target = Join-Path $root 'My Apps\Flowmux'
+    # GitHub's checkout is on another drive than the temporary folder.
+    $target = Join-Path $PSScriptRoot 'test-install\My Apps\Flowmux'
 
     Pack 'one'
     $problem = Install $target
@@ -47,6 +48,6 @@ try {
     Assert ((Get-Content (Join-Path $target 'Flowmux.exe')) -eq 'two') 'kept the installed copy'
 } finally {
     Remove-Item $link -ErrorAction SilentlyContinue
-    Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item $root, (Join-Path $PSScriptRoot 'test-install') -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item Env:FLOWMUX_INSTALL_FILE, Env:FLOWMUX_INSTALL_TOOLS, Env:FLOWMUX_INSTALL_DIR -ErrorAction SilentlyContinue
 }

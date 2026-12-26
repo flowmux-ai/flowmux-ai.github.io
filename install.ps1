@@ -117,14 +117,14 @@
             # Replace the whole application folder so no file from an older version stays behind.
             # The profile lives in %APPDATA%\flowmux-desktop and is not touched.
             $staged = "$target.new-$PID"
-            Move-Item -LiteralPath $source -Destination $staged
+            New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
+            Copy-Item -LiteralPath $source -Destination $staged -Recurse # Move-Item cannot move a folder to another drive.
             if (Test-Path -LiteralPath $target) {
                 $old = "$target.old-$PID"
                 try { Move-Item -LiteralPath $target -Destination $old } catch { Remove-Item -LiteralPath $staged -Recurse -Force; Stop-Install $running }
                 Move-Item -LiteralPath $staged -Destination $target
                 Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue
             } else {
-                New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
                 Move-Item -LiteralPath $staged -Destination $target
             }
             $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Flowmux.lnk'))
