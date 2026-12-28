@@ -20,9 +20,96 @@
     if (-not [Environment]::Is64BitOperatingSystem) { Stop-Install 'Flowmux needs 64-bit Windows.' }
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     $headers = @{ 'User-Agent' = 'flowmux-install' }
+    $repoUrl = if ($env:FLOWMUX_INSTALL_REPO_URL) { $env:FLOWMUX_INSTALL_REPO_URL.TrimEnd('/') } else { 'https://github.com/flowmux-ai/flowmux' }
     $kind = if ($env:FLOWMUX_INSTALL_PACKAGE -eq 'zip') { 'zip' } else { 'exe' }
     $folder = if ($env:FLOWMUX_INSTALL_DIR) { $env:FLOWMUX_INSTALL_DIR.TrimEnd('\') }
     $namePattern = '^flowmux-desktop_(\d+\.\d+\.\d+)_amd64\.(exe|zip)$'
+
+    function Get-ProxyForUrl($url) {
+        $uri = [Uri]$url
+        if ($uri.IsLoopback) { return $null }
+        if ($uri.Scheme -eq 'https' -and $env:HTTPS_PROXY) { return $env:HTTPS_PROXY }
+        if ($uri.Scheme -eq 'http' -and $env:HTTP_PROXY) { return $env:HTTP_PROXY }
+        return $null
+    }
+    function Get-HttpStatus($errorRecord) {
+        $ex = $errorRecord.Exception
+        if ($ex -is [Management.Automation.MethodInvocationException] -and $ex.InnerException) {
+            $ex = $ex.InnerException
+        }
+        if ($null -ne $ex -and $null -ne $ex.Response -and $null -ne $ex.Response.StatusCode) {
+            return [int]$ex.Response.StatusCode
+        }
+        return 0
+    }
+    function Resolve-ReleaseTag($url) {
+        $current = $url
+        $method = 'HEAD'
+        for ($hop = 0; $hop -lt 5; $hop++) {
+            $request = [Net.HttpWebRequest]::Create($current)
+            $request.Method = $method
+            $request.AllowAutoRedirect = $false
+            $request.UserAgent = $headers['User-Agent']
+            $proxy = Get-ProxyForUrl $current
+            if ($proxy) { $request.Proxy = New-Object Net.WebProxy($proxy) }
+            $response = $null
+            try {
+                $response = $request.GetResponse()
+            } catch {
+                $ex = $_.Exception
+                if ($ex -is [Management.Automation.MethodInvocationException] -and $ex.InnerException) {
+                    $ex = $ex.InnerException
+                }
+                if ($null -ne $ex -and $ex.PSObject.Properties['Response'] -and $ex.Response) {
+                    $response = $ex.Response
+                } else {
+                    Stop-Install "could not read $current ($($ex.Message))"
+                }
+            }
+            try {
+                $status = [int]$response.StatusCode
+                $location = $response.Headers['Location']
+                $finalUri = if ($response.ResponseUri) { $response.ResponseUri.AbsoluteUri } else { $current }
+            } finally {
+                $response.Close()
+            }
+            if ($status -eq 405 -and $method -eq 'HEAD') {
+                $method = 'GET'
+                continue
+            }
+            if ($status -ge 300 -and $status -lt 400 -and $location) {
+                $next = (New-Object Uri -ArgumentList @([Uri]$current, [string]$location)).AbsoluteUri
+                if ($next -match '/releases/tag/(v(\d+\.\d+\.\d+))(?:[?#].*)?$') {
+                    return @{ Tag = $Matches[1]; Version = $Matches[2] }
+                }
+                $current = $next
+                continue
+            }
+            if ($status -ge 200 -and $status -lt 300) {
+                if ($finalUri -match '/releases/tag/(v(\d+\.\d+\.\d+))(?:[?#].*)?$') {
+                    return @{ Tag = $Matches[1]; Version = $Matches[2] }
+                }
+                Stop-Install "could not determine the latest Flowmux release from $url (got $finalUri)"
+            }
+            Stop-Install "could not read $current (HTTP $status)"
+        }
+        Stop-Install "too many redirects while reading $url"
+    }
+    function Save-ReleaseFile($url, $destination, [switch]$AllowNotFound) {
+        $request = @{ Uri = $url; OutFile = $destination; Headers = $headers; UseBasicParsing = $true }
+        $proxy = Get-ProxyForUrl $url
+        if ($proxy) { $request.Proxy = $proxy }
+        try {
+            Invoke-WebRequest @request
+            return $true
+        } catch {
+            if ($AllowNotFound -and (Get-HttpStatus $_) -eq 404) {
+                Remove-Item -LiteralPath $destination -Force -ErrorAction SilentlyContinue
+                return $false
+            }
+            Stop-Install "could not download $url ($($_.Exception.Message))"
+        }
+    }
 
     function Confirm-Step($question) {
         if ($env:FLOWMUX_INSTALL_YES -eq '1') { return $true }
@@ -51,26 +138,40 @@
             $version = $Matches[1]; $kind = $Matches[2]
             $digest = "$package.sha256"
         } else {
-            $api = 'https://api.github.com/repos/flowmux-ai/flowmux/releases/'
-            $api += if ($env:FLOWMUX_INSTALL_VERSION) { 'tags/v' + $env:FLOWMUX_INSTALL_VERSION.TrimStart('v') } else { 'latest' }
-            Write-Host 'Looking up the Flowmux release...'
-            try { $release = Invoke-RestMethod -UseBasicParsing -Headers $headers $api }
-            catch { Stop-Install "could not read $api ($($_.Exception.Message))" }
-            $assets = @($release.assets | Where-Object { $_.name -match $namePattern })
-            $asset = $assets | Where-Object { $_.name.EndsWith(".$kind") } | Select-Object -First 1
-            if (-not $asset -and $kind -eq 'exe') {
-                $asset = $assets | Where-Object { $_.name.EndsWith('.zip') } | Select-Object -First 1
-                if ($asset) { Write-Host 'This release has no setup EXE. Installing the portable ZIP instead.'; $kind = 'zip' }
+            if ($env:FLOWMUX_INSTALL_VERSION) {
+                if ($env:FLOWMUX_INSTALL_VERSION.Trim() -notmatch '^v?(\d+\.\d+\.\d+)$') {
+                    Stop-Install "invalid release version '$($env:FLOWMUX_INSTALL_VERSION)'."
+                }
+                $version = $Matches[1]
+                $tag = "v$version"
+            } else {
+                Write-Host 'Looking up the Flowmux release...'
+                $resolved = Resolve-ReleaseTag "$repoUrl/releases/latest"
+                $tag = $resolved.Tag
+                $version = $resolved.Version
             }
-            if (-not $asset) { Stop-Install "release $($release.tag_name) has no Windows package. Windows builds start with Flowmux 0.17.0." }
-            $version = [regex]::Match($asset.name, '\d+\.\d+\.\d+').Value
-            $sum = $release.assets | Where-Object { $_.name -eq "$($asset.name).sha256" } | Select-Object -First 1
-            if (-not $sum) { Stop-Install "release $($release.tag_name) has no checksum for $($asset.name)." }
-            $package = Join-Path $temp $asset.name
+            $releaseBase = "$repoUrl/releases/download/$tag"
+            $assetName = "flowmux-desktop_${version}_amd64.$kind"
+            $package = Join-Path $temp $assetName
             $digest = "$package.sha256"
-            Write-Host "Downloading Flowmux $version ($([math]::Round($asset.size / 1MB)) MB)..."
-            Invoke-WebRequest -UseBasicParsing -Headers $headers $sum.browser_download_url -OutFile $digest
-            Invoke-WebRequest -UseBasicParsing -Headers $headers $asset.browser_download_url -OutFile $package
+            if (-not (Save-ReleaseFile "$releaseBase/$assetName.sha256" $digest -AllowNotFound)) {
+                if ($kind -eq 'exe') {
+                    $kind = 'zip'
+                    $assetName = "flowmux-desktop_${version}_amd64.zip"
+                    $package = Join-Path $temp $assetName
+                    $digest = "$package.sha256"
+                    if (-not (Save-ReleaseFile "$releaseBase/$assetName.sha256" $digest -AllowNotFound)) {
+                        Stop-Install "release $tag has no Windows package. Windows builds start with Flowmux 0.17.0."
+                    }
+                    Write-Host 'This release has no setup EXE. Installing the portable ZIP instead.'
+                } else {
+                    Stop-Install "release $tag has no Windows package. Windows builds start with Flowmux 0.17.0."
+                }
+            }
+            Write-Host "Downloading Flowmux $version..."
+            if (-not (Save-ReleaseFile "$releaseBase/$assetName" $package -AllowNotFound)) {
+                Stop-Install "release $tag has no downloadable $assetName."
+            }
         }
 
         # 2. Verify it.
@@ -153,8 +254,12 @@
             # The agent setup ships with the release so that it matches the app.
             $agents = if ($env:FLOWMUX_INSTALL_AGENTS_SCRIPT) { $env:FLOWMUX_INSTALL_AGENTS_SCRIPT } else {
                 $file = Join-Path $temp 'install-windows-agents.ps1'
+                $agentUrl = "https://raw.githubusercontent.com/flowmux-ai/flowmux/v$version/scripts/install-windows-agents.ps1"
+                $agentRequest = @{ Uri = $agentUrl; OutFile = $file; Headers = $headers; UseBasicParsing = $true }
+                $agentProxy = Get-ProxyForUrl $agentUrl
+                if ($agentProxy) { $agentRequest.Proxy = $agentProxy }
                 try {
-                    Invoke-WebRequest -UseBasicParsing -Headers $headers "https://raw.githubusercontent.com/flowmux-ai/flowmux/v$version/scripts/install-windows-agents.ps1" -OutFile $file
+                    Invoke-WebRequest @agentRequest
                     $file
                 } catch { Write-Warning "Could not download the agent setup for $version. Install Claude Code, Codex or Antigravity from their websites." }
             }

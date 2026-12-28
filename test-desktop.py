@@ -28,12 +28,17 @@ if __name__ == '__main__':
     for file in (Path('index.html'), Path('ko/index.html')):
         page = file.read_text()
         assert 'GTK4' not in page and 'Windows x64' in page and '22.04' in page
+        assert 'api.github.com' not in page
         assert page.count('irm https://flowmux.org/install.ps1 | iex') == 4
         assert page.count('releases/latest/download/Flowmux-Setup-x64.exe') == 3
         assert page.count('class="layer') == page.count('<li class="step') == 13
         for src in re.findall(r'(?:poster|src)="([^"]+)"', page):
             if not src.startswith('https://'):
                 assert (file.parent / src).is_file(), src
+    for script in (Path('install.ps1'), Path('install.sh')):
+        text = script.read_text()
+        assert 'api.github.com' not in text, f'{script} must not call api.github.com'
+        assert text.isascii(), f'{script} must stay ASCII'
     if '--live' in sys.argv:
         check_release(json.load(sys.stdin))
     else:

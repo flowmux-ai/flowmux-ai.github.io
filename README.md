@@ -27,9 +27,11 @@ The Windows download button links to `Flowmux-Setup-x64.exe` through
 
 `install.ps1` is the Windows installer served at
 `https://flowmux.org/install.ps1`. Run `irm https://flowmux.org/install.ps1 | iex`
-in PowerShell. It downloads `flowmux-desktop_VERSION_amd64.exe` from the latest
-release, checks its SHA-256 and Authenticode status and runs the per-user setup
-silently, or installs the portable ZIP when a release has no setup EXE. It then
+in PowerShell. It resolves the latest release from `github.com/.../releases/latest`
+without calling `api.github.com`, downloads `flowmux-desktop_VERSION_amd64.exe`
+directly from that release tag, checks its SHA-256 and Authenticode status and
+runs the per-user setup silently, or installs the portable ZIP when a release
+has no setup EXE. It then
 offers Git and GitHub CLI through winget and the agent setup from the matching
 flowmux release tag. A running Flowmux, including a host kept by **Keep running**, stops the
 setup with exit code 7 before any file changes. `FLOWMUX_INSTALL_VERSION` selects

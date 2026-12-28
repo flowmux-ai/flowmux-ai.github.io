@@ -54,6 +54,8 @@ fi
 
 latest_url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' \
     https://github.com/flowmux-ai/flowmux/releases/latest)
+latest_url=${latest_url%%[?#]*}
+latest_url=${latest_url%/}
 tag=${latest_url##*/}
 version=${tag#v}
 [ "$tag" != "$version" ] || die "invalid release tag '$tag'"
