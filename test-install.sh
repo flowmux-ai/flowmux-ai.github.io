@@ -171,6 +171,15 @@ fi
 grep -F "unsupported architecture 'i386'" "$temporary_directory/error" >/dev/null
 [ ! -s "$TEST_LOG" ]
 
+# Without flowmux in PATH there is no other copy to warn about.
+mkdir "$temporary_directory/tools"
+for command in awk cat chmod cp env id ln mkdir mktemp mv python3 readlink rm sed sh sha256sum shasum; do
+    ln -s "$(command -v "$command")" "$temporary_directory/tools/$command"
+done
+PATH="$temporary_directory/bin:$temporary_directory/tools" TEST_ARCHITECTURE=amd64 \
+    python3 "$temporary_directory/confirm.py" "$root/install.sh" > /dev/null 2> "$temporary_directory/output"
+if grep -F 'warning:' "$temporary_directory/output"; then exit 1; fi # set -e ignores a failed "! grep"
+
 # Ubuntu must also stop before apt on a checksum mismatch.
 : > "$TEST_LOG"
 if TEST_BAD_CHECKSUM=1 python3 "$temporary_directory/confirm.py" "$root/install.sh" > /dev/null 2> "$temporary_directory/error"; then
@@ -189,8 +198,9 @@ old_installation() {
         echo old > "$HOME/.local/bin/$name"
         ln -sfn "$data/flowmux/app/$name" "$HOME/.cargo/bin/$name"
     done
-    cp "$(command -v sleep)" "$data/flowmux/app/flowmux-desktop"
-    cp "$(command -v sleep)" "$gtk_copy/flowmux-desktop"
+    # Not sleep: a multi-call coreutils does not run under another name.
+    cp /bin/sh "$data/flowmux/app/flowmux-desktop"
+    cp /bin/sh "$gtk_copy/flowmux-desktop"
     echo old > "$data/applications/com.flowmux.App.desktop"
     echo old > "$data/applications/com.flowmux.App.Markdown.desktop"
 }
@@ -205,7 +215,7 @@ if TEST_ARCHITECTURE=amd64 TEST_BAD_CHECKSUM=1 python3 "$temporary_directory/con
 [ ! -L "$data/flowmux/app" ]
 [ -f "$data/applications/com.flowmux.App.desktop" ]
 
-"$data/flowmux/app/flowmux-desktop" 60 &
+"$data/flowmux/app/flowmux-desktop" -c 'while :; do sleep 1; done' &
 running=$!
 TEST_ARCHITECTURE=amd64 python3 "$temporary_directory/confirm.py" "$root/install.sh" > /dev/null 2> "$temporary_directory/output"
 for directory in "$HOME/.local/bin" "$HOME/.cargo/bin"; do
@@ -224,7 +234,7 @@ kill -0 "$running"
 kill "$running"
 wait "$running" 2>/dev/null || true
 TEST_ARCHITECTURE=amd64 python3 "$temporary_directory/confirm.py" "$root/install.sh" > /dev/null 2>&1
-! ls -d "$data/flowmux"/.app.previous.* 2>/dev/null
+if ls -d "$data/flowmux"/.app.previous.* 2>/dev/null; then exit 1; fi
 echo 'Linux home copy replacement test passed'
 
 # Without FLOWMUX_MACOS_APP_DIR, an app in /Applications is replaced where it is.

@@ -215,9 +215,11 @@ rm -f "$data_dir/applications/com.flowmux.App.desktop" \
 /usr/bin/flowmuxctl hooks refresh-shims >/dev/null 2>&1 || true
 
 found=$(command -v flowmux || true)
-case "$(readlink -f "$found" 2>/dev/null)" in
-    ''|/opt/flowmux/*) ;;
-    *) echo "warning: $found is another copy and still opens first; remove it" >&2 ;;
-esac
+if [ -n "$found" ]; then
+    case "$(readlink -f "$found")" in
+        /opt/flowmux/*) ;;
+        *) echo "warning: $found is another copy and still opens first; remove it" >&2 ;;
+    esac
+fi
 
 echo "==> flowmux ${version} installed. If Flowmux is open, quit and reopen it."
