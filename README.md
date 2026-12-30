@@ -20,6 +20,13 @@ Release and verifies the selected asset's SHA-256 before installation:
 - macOS on Apple Silicon verifies the DMG and application, requests confirmation and installs the self-contained app under `~/Applications`. Add `~/.local/bin` to PATH for CLI links. Override the directories with `FLOWMUX_MACOS_APP_DIR` and `FLOWMUX_MACOS_BIN_DIR`.
 - Windows uses `install.ps1`, described below.
 
+The same command replaces an existing installation. On Ubuntu, copies from the source
+installer or the GTK updater (`~/.local/bin`, `~/.cargo/bin`, `~/.local/share/flowmux`)
+become links to the Debian package, so agent hooks that name those paths keep working,
+and their menu entries are removed. On macOS it replaces `Flowmux.app` in
+`/Applications` when `~/Applications` has none. `update-macos-dmg.sh` is a copy of
+`scripts/update-macos-dmg.sh` in the flowmux repository; keep both the same.
+
 Merge this change after flowmux-ai/flowmux#32 has shipped as a stable 0.17.0 or newer release. Pages checks the live asset names and digests before deploying. Keep prior GTK data until the supported workspaces, settings and recent output have been checked. Signing availability and upgrade instructions are in the [desktop guide](https://github.com/flowmux-ai/flowmux/blob/main/docs/setup.md).
 
 The Windows download button links to `Flowmux-Setup-x64.exe` through

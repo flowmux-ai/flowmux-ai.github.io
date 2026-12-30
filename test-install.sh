@@ -108,6 +108,7 @@ done
 export HOME="$temporary_directory/home"
 export FLOWMUX_INSTALL_MOCK=1
 export TEST_LOG="$temporary_directory/commands.log"
+unset XDG_DATA_HOME
 PATH="$temporary_directory/bin:$PATH"
 export PATH
 
@@ -177,6 +178,70 @@ if TEST_BAD_CHECKSUM=1 python3 "$temporary_directory/confirm.py" "$root/install.
     exit 1
 fi
 ! grep -F 'apt-get' "$TEST_LOG"
+
+# Copies from the source installer and the GTK updater give way to the package.
+data="$HOME/.local/share"
+gtk_copy="$data/flowmux/desktop-$(printf '%064d' 0)"
+old_installation() {
+    mkdir -p "$HOME/.local/bin" "$HOME/.cargo/bin" "$data/applications" "$data/flowmux/app" "$gtk_copy"
+    for name in flowmux flowmuxctl flowmux-daemon flowmux-md-viewer; do
+        rm -f "$HOME/.local/bin/$name"
+        echo old > "$HOME/.local/bin/$name"
+        ln -sfn "$data/flowmux/app/$name" "$HOME/.cargo/bin/$name"
+    done
+    cp "$(command -v sleep)" "$data/flowmux/app/flowmux-desktop"
+    cp "$(command -v sleep)" "$gtk_copy/flowmux-desktop"
+    echo old > "$data/applications/com.flowmux.App.desktop"
+    echo old > "$data/applications/com.flowmux.App.Markdown.desktop"
+}
+old_installation
+echo keep > "$HOME/.local/bin/other"
+echo keep > "$data/flowmux/state.json"
+echo keep > "$data/applications/other.desktop"
+
+# A refused or failed package leaves them alone.
+if TEST_ARCHITECTURE=amd64 TEST_BAD_CHECKSUM=1 python3 "$temporary_directory/confirm.py" "$root/install.sh" > /dev/null 2>&1; then exit 1; fi
+[ "$(cat "$HOME/.local/bin/flowmux")" = old ]
+[ ! -L "$data/flowmux/app" ]
+[ -f "$data/applications/com.flowmux.App.desktop" ]
+
+"$data/flowmux/app/flowmux-desktop" 60 &
+running=$!
+TEST_ARCHITECTURE=amd64 python3 "$temporary_directory/confirm.py" "$root/install.sh" > /dev/null 2> "$temporary_directory/output"
+for directory in "$HOME/.local/bin" "$HOME/.cargo/bin"; do
+    for name in flowmux flowmuxctl flowmux-daemon flowmux-md-viewer; do
+        [ "$(readlink "$directory/$name")" = "/usr/bin/$name" ]
+    done
+    [ ! -e "$directory/flowmux-desktop" ] && [ ! -L "$directory/flowmux-desktop" ]
+done
+[ "$(readlink "$data/flowmux/app")" = /opt/flowmux ]
+[ "$(readlink "$gtk_copy")" = /opt/flowmux ]
+[ "$(ls "$data/applications")" = other.desktop ]
+[ "$(cat "$HOME/.local/bin/other" "$data/flowmux/state.json")" = "$(printf 'keep\nkeep')" ]
+# Only the copy that still runs keeps its files, until the next installation.
+kill -0 "$running"
+[ "$(ls -d "$data/flowmux"/.app.previous.* | wc -l)" -eq 1 ]
+kill "$running"
+wait "$running" 2>/dev/null || true
+TEST_ARCHITECTURE=amd64 python3 "$temporary_directory/confirm.py" "$root/install.sh" > /dev/null 2>&1
+! ls -d "$data/flowmux"/.app.previous.* 2>/dev/null
+echo 'Linux home copy replacement test passed'
+
+# Without FLOWMUX_MACOS_APP_DIR, an app in /Applications is replaced where it is.
+system_apps="$temporary_directory/System Apps"
+sed "s|^system_app_dir=.*|system_app_dir='$system_apps'|" "$root/install.sh" > "$temporary_directory/install-system.sh"
+mkdir -p "$system_apps/Flowmux.app/Contents/MacOS"
+TEST_OS=Darwin TEST_ARCHITECTURE=arm64 python3 "$temporary_directory/confirm.py" "$temporary_directory/install-system.sh" > /dev/null 2>&1
+[ "$(cat "$system_apps/Flowmux.app/Contents/MacOS/flowmux")" = 'new app' ]
+[ ! -e "$HOME/Applications/Flowmux.app" ]
+for name in flowmux flowmuxctl flowmux-daemon flowmux-md-viewer; do
+    [ "$(readlink "$HOME/.local/bin/$name")" = "$system_apps/Flowmux.app/Contents/MacOS/$name" ]
+done
+# With a copy in both places, name the one that stays.
+mkdir -p "$HOME/Applications/Flowmux.app/Contents/MacOS"
+TEST_OS=Darwin TEST_ARCHITECTURE=arm64 python3 "$temporary_directory/confirm.py" "$temporary_directory/install-system.sh" > /dev/null 2> "$temporary_directory/output"
+grep -F "another copy remains at $system_apps/Flowmux.app" "$temporary_directory/output" >/dev/null
+echo 'macOS existing copy test passed'
 
 export TEST_OS=Darwin TEST_ARCHITECTURE=arm64
 export FLOWMUX_MACOS_APP_DIR="$temporary_directory/My Apps"

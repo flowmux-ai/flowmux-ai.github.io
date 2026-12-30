@@ -30,14 +30,21 @@ for command in $required_commands; do
     command -v "$command" >/dev/null 2>&1 || die "required command not found: $command"
 done
 
-app_dir=${FLOWMUX_MACOS_APP_DIR:-$HOME/Applications}
+# Replace the copy that is already there: a DMG is usually dragged to /Applications.
+system_app_dir=/Applications
+app_dir=$HOME/Applications
+if [ ! -d "$app_dir/Flowmux.app" ] && [ -w "$system_app_dir/Flowmux.app" ] && [ -w "$system_app_dir" ]; then
+    app_dir=$system_app_dir
+fi
+app_dir=${FLOWMUX_MACOS_APP_DIR:-$app_dir}
 bin_dir=${FLOWMUX_MACOS_BIN_DIR:-$HOME/.local/bin}
 app="$app_dir/Flowmux.app"
+commands="flowmux flowmuxctl flowmux-daemon flowmux-md-viewer"
 
 if [ "$system" = Darwin ]; then
     architecture=$(uname -m)
     [ "$architecture" = arm64 ] || die "unsupported architecture '$architecture' (Apple Silicon arm64 is required)"
-    for name in flowmux flowmuxctl; do
+    for name in $commands; do
         [ ! -d "$bin_dir/$name" ] || die "refusing to replace directory $bin_dir/$name"
     done
 else
@@ -137,10 +144,13 @@ if [ "$system" = Darwin ]; then
         rm -rf "$install_stage/previous.app"
         echo "==> Flowmux ${version} installed at $app"
     fi
-    for name in flowmux flowmuxctl; do
+    for name in $commands; do
         ln -sfn "$app/Contents/MacOS/$name" "$bin_dir/$name"
     done
     echo "==> CLI links: $bin_dir/flowmux and $bin_dir/flowmuxctl (add $bin_dir to PATH if needed)"
+    if [ "$app_dir" != "$system_app_dir" ] && [ -d "$system_app_dir/Flowmux.app" ]; then
+        echo "warning: another copy remains at $system_app_dir/Flowmux.app; delete it so that it does not open instead" >&2
+    fi
     echo "==> Open Flowmux.app to continue. Keep your existing GTK profile until migration is verified."
     exit 0
 fi
@@ -168,4 +178,46 @@ echo "==> Installing flowmux ${version}"
 install_as_root apt-get update
 install_as_root apt-get install "${temporary_directory}/${package}" </dev/tty
 
-echo "==> flowmux ${version} installed"
+in_use() {
+    for exe in /proc/[0-9]*/exe; do
+        case "$(readlink "$exe" 2>/dev/null)" in "$1"/*) return 0 ;; esac
+    done
+    return 1
+}
+
+# The source installer and the GTK updater put copies in the home directory, which
+# come before the package in PATH and the app menu. Link them to the package instead
+# of deleting them: agent hooks can name these paths.
+data_dir=${XDG_DATA_HOME:-$HOME/.local/share}
+if [ -d "$data_dir/flowmux" ]; then
+    root=$(cd "$data_dir/flowmux" && pwd -P)
+    for copy in "$root/app" "$root"/desktop-*; do
+        [ -x "$copy/flowmux-desktop" ] && [ ! -L "$copy" ] || continue
+        mv "$copy" "$(mktemp -d "$root/.app.previous.XXXXXX")/app"
+        ln -s /opt/flowmux "$copy"
+        echo "==> replaced $copy"
+    done
+    # A running Flowmux keeps its files until this command runs again.
+    for previous in "$root"/.app.previous.*; do
+        if [ -d "$previous" ] && ! in_use "$previous"; then rm -rf "$previous"; fi
+    done
+fi
+for directory in "$HOME/.local/bin" "$HOME/.cargo/bin"; do
+    for name in $commands flowmux-desktop; do
+        if [ -f "$directory/$name" ] || [ -L "$directory/$name" ]; then
+            ln -sfn "/usr/bin/$name" "$directory/$name"
+            echo "==> replaced $directory/$name"
+        fi
+    done
+done
+rm -f "$data_dir/applications/com.flowmux.App.desktop" \
+    "$data_dir/applications/com.flowmux.App.Markdown.desktop"
+/usr/bin/flowmuxctl hooks refresh-shims >/dev/null 2>&1 || true
+
+found=$(command -v flowmux || true)
+case "$(readlink -f "$found" 2>/dev/null)" in
+    ''|/opt/flowmux/*) ;;
+    *) echo "warning: $found is another copy and still opens first; remove it" >&2 ;;
+esac
+
+echo "==> flowmux ${version} installed. If Flowmux is open, quit and reopen it."
